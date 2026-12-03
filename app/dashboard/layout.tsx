@@ -1,9 +1,9 @@
-import Sidebar from "../components/sidebar";
+import Sidebar from "../../components/sidebar";
 
 const DashboardLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   return (
     <div className="w-full min-h-screen flex">
-      <div className="w-64 shrink-0 ">
+      <div className="shrink-0 ">
         <Sidebar/>
       </div>
 
