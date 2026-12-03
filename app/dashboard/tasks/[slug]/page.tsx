@@ -1,3 +1,4 @@
+import TaskContainer from "@/components/containers/task_container";
 import { Suspense } from "react";
 
 interface PageProps {
@@ -8,13 +9,11 @@ const TaskContent = async ({ params }: PageProps) => {
     const { slug } = await params;
     console.log(slug)
     return (
-        <div>
-            <h1>Task Category: {slug}</h1>
-        </div>
+        <TaskContainer/>
     );
 };
 
-const TaskPage = ({ params }: PageProps) => {
+const DynamicTaskPage = ({ params }: PageProps) => {
     return (
         <Suspense fallback={<div>Loading tasks...</div>}>
             <TaskContent params={params} />
@@ -22,4 +21,4 @@ const TaskPage = ({ params }: PageProps) => {
     );
 };
 
-export default TaskPage;
+export default DynamicTaskPage;
