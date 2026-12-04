@@ -1,26 +1,25 @@
 'use client'
 
-import { CalendarDays, Clock, ArrowRight, Flag, CircleDot, AlertCircle, Check, CheckCheck, Eye } from "lucide-react";
+import { CheckCheck, Eye } from "lucide-react";
 import { defaultEventColor, taskColors } from "@/assets/color_pallete";
 import { formatTaskDate } from "@/lib/utils";
 import { useEffect, useState } from "react";
-
-export type Task = {
-  id: string | number;
-  title: string;
-  description: string;
-  priority: "high" | "medium" | "low";
-  status: "upcoming" | "missed";
-  startDate: string; 
-  endDate: string;   
-};
+import { taskType } from "@/types/task";
+import { useAppDispatch } from "@/redux/lib/hooks";
+import { setViewedTask } from "@/redux/features/tasks";
 
 
 
-const TaskCard = ({ title, description, priority, status, startDate, endDate }: Task) => {
+
+const TaskCard = ({ task}: {task:taskType}) => {
+    const {title, description, priority, status, startDate, endDate } = task
     const priorityColor = taskColors.get(priority) ?? defaultEventColor;
     const statusColor = taskColors.get(status) ?? defaultEventColor;
+
     const [now, setNow] = useState<Date | null>(null)
+
+    const dispatch = useAppDispatch()
+
     useEffect(()=>{
       setNow(new Date())
     },[])
@@ -49,7 +48,7 @@ const TaskCard = ({ title, description, priority, status, startDate, endDate }: 
         <CheckCheck className="size-4" />
         <span>Mark as done</span>
       </button>
-      <button className="bg-indigo-100 cursor-pointer flex items-center gap-1 text-indigo-700 hover:bg-indigo-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
+      <button onClick={()=>dispatch(setViewedTask(task))} className="bg-indigo-100 cursor-pointer flex items-center gap-1 text-indigo-700 hover:bg-indigo-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
         <Eye className="size-4" />
         <span>View task</span>
       </button>

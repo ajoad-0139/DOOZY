@@ -1,0 +1,59 @@
+'use client'
+import { ChevronDown, Search } from "lucide-react"
+import TaskFilters from "../task_filter"
+import TaskCard from "../cards/task_card"
+import TaskPreviewContainer from "./task_preview_container";
+import { useAppSelector } from "@/redux/lib/hooks";
+import { currentViewedTask } from "@/redux/features/tasks";
+import { dummyTasks } from "@/data/dummy";
+
+
+
+
+const TasksContainer = () => {
+  const isOpen = !!useAppSelector(currentViewedTask)
+
+  return (
+    <div
+      className="grid w-full h-full gap-4 transition-[grid-template-columns] duration-300 ease-in-out motion-reduce:transition-none"
+      style={{ gridTemplateColumns: isOpen ? "1fr 1fr" : "1fr 0fr" }}
+    >
+      {/* Left column */}
+      <div className="min-w-0 flex justify-center">
+        <div
+          className={`w-full h-full flex flex-col items-start justify-start transition-[max-width] duration-300 ease-in-out motion-reduce:transition-none ${
+            isOpen ? "max-w-full" : "max-w-[60%]"
+          }`}
+        >
+          <div className="flex w-full items-center justify-center gap-2">
+            <div className="max-w-[50%] flex-1 flex h-10 bg-white items-center border border-gray-700/40 px-2 py-px pl-4 rounded-md">
+                <input type="text" placeholder="Find your task" className=" flex-1 h-full text-gray-800/80 text-xs outline-none"/>
+                <Search className="text-gray-700/50"/>
+            </div>
+            <div className="relative">
+                  <select className="appearance-none text-xs text-gray-800/60 rounded-md border border-gray-700/40 px-3 pr-9 h-10 bg-white cursor-pointer outline-none">
+                      <option value="">Change view</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                  </select>
+                  <ChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
+              </div>
+              <TaskFilters/>
+          </div>
+
+          <div className="w-full flex-1 mt-2 px-8 gap-4 flex flex-col">
+            {dummyTasks.map((task: any) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Right column */}
+      <TaskPreviewContainer />
+    </div>
+  )
+}
+
+export default TasksContainer

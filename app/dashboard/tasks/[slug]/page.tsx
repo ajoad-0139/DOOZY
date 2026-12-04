@@ -1,4 +1,4 @@
-import TaskContainer from "@/components/containers/task_container";
+import TasksContainer from "@/components/containers/tasks_container";
 import { Suspense } from "react";
 
 interface PageProps {
@@ -9,7 +9,7 @@ const TaskContent = async ({ params }: PageProps) => {
     const { slug } = await params;
     console.log(slug)
     return (
-        <TaskContainer/>
+        <TasksContainer/>
     );
 };
 
