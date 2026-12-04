@@ -1,4 +1,7 @@
-export const dummyTasks = [
+import type { taskType } from "@/types/task";
+
+
+export const dummyTasks:taskType[] = [
   {
     id: 1,
     title: "Design review with the team",

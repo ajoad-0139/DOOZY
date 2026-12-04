@@ -3,15 +3,31 @@ import { ChevronDown, Search } from "lucide-react"
 import TaskFilters from "../task_filter"
 import TaskCard from "../cards/task_card"
 import TaskPreviewContainer from "./task_preview_container";
-import { useAppSelector } from "@/redux/lib/hooks";
+import { useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
 import { currentViewedTask } from "@/redux/features/tasks";
 import { dummyTasks } from "@/data/dummy";
+import GenericView from "../views/generic_view";
+import { currentSelectedView, setSelectedView } from "@/redux/features/utils";
+import DailyView from "../views/daily_view";
+import WeeklyView from "../views/weekly_view";
+import MonthlyView from "../views/monthly_view";
+import type { ComponentType } from "react";
+import type { TaskViewProps } from "@/types/task";
 
-
-
+const taskViews = new Map<string, ComponentType<TaskViewProps>>([
+  ["daily", DailyView],
+  ["weekly", WeeklyView],
+  ["monthly", MonthlyView],
+  ["generic", GenericView],
+]);
 
 const TasksContainer = () => {
   const isOpen = !!useAppSelector(currentViewedTask)
+  const selectedView = useAppSelector(currentSelectedView);
+  const ViewComponent = taskViews.get(selectedView ?? "generic") ?? GenericView;
+
+  const dispatch = useAppDispatch()
+
 
   return (
     <div
@@ -31,22 +47,19 @@ const TasksContainer = () => {
                 <Search className="text-gray-700/50"/>
             </div>
             <div className="relative">
-                  <select className="appearance-none text-xs text-gray-800/60 rounded-md border border-gray-700/40 px-3 pr-9 h-10 bg-white cursor-pointer outline-none">
+                  <select onChange={(e)=>dispatch(setSelectedView(e.target.value))} className="appearance-none text-xs text-gray-800/60 rounded-md border border-gray-700/40 px-3 pr-9 h-10 bg-white cursor-pointer outline-none">
                       <option value="">Change view</option>
                       <option value="daily">Daily</option>
                       <option value="weekly">Weekly</option>
                       <option value="monthly">Monthly</option>
+                      <option value="generic">Generic</option>
                   </select>
                   <ChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
               </div>
               <TaskFilters/>
           </div>
 
-          <div className="w-full flex-1 mt-2 px-8 gap-4 flex flex-col">
-            {dummyTasks.map((task: any) => (
-              <TaskCard key={task.id} task={task} />
-            ))}
-          </div>
+          <ViewComponent tasks={dummyTasks} />
         </div>
       </div>
 

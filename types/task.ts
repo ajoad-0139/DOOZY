@@ -8,3 +8,6 @@ export type taskType = {
   endDate: string;   
 };
 
+export type TaskViewProps = {
+  tasks: taskType[];
+};
