@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { CalendarDays, CircleCheck, CirclePlus, CircleX, Layers2, PanelLeft, Search, StickyNote } from "lucide-react"
 import { useAppDispatch, useAppSelector } from "@/redux/lib/hooks"
-import { currentIsExpandDashboardSidebar, toggleIsExpandDashboardSidebar } from "@/redux/features/utils"
+import { currentIsExpandDashboardSidebar, toggleIsExpandDashboardSidebar, toggleIsOpenTaskModal } from "@/redux/features/utils"
 
 
 const Sidebar = () => {
@@ -26,7 +26,7 @@ const Sidebar = () => {
             </button>
         </div>
         <div className="w-full flex flex-col items-start justify-start mt-6 gap-2 text-sm text-gray-700/90">
-            <button className="flex items-center justify-start gap-2 cursor-pointer group">
+            <button onClick={()=>dispatch(toggleIsOpenTaskModal())} className="flex items-center justify-start gap-2 cursor-pointer group">
                 <CirclePlus className="text-green-700/70 size-5 group-hover:text-green-800 shrink-0"/>
                 <p className={`${sidebarText} text-green-700/90 group-hover:text-green-800`}>Add Task</p>
             </button>

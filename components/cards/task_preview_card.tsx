@@ -156,7 +156,7 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                       value={form.title}
                       onChange={handleChange}
                       required
-                      className='w-full p-2 rounded bg-white text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500'
+                      className='w-full p-2 rounded bg-[#f8f7f2] text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500'
                       placeholder='e.g. Design review with the team'
                   />
               </div>
@@ -170,7 +170,7 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                       value={form.description}
                       onChange={handleChange}
                       rows={4}
-                      className='w-full p-2 rounded bg-white text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500'
+                      className='w-full p-2 rounded bg-[#f8f7f2] text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500'
                       placeholder='Write something about this task'
                   />
               </div>
@@ -184,7 +184,7 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                           name='priority'
                           value={form.priority}
                           onChange={handleChange}
-                          className='w-full p-2 rounded bg-white text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
+                          className='w-full p-2 rounded bg-[#f8f7f2] text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
                       >
                           <option value='high'>high</option>
                           <option value='medium'>medium</option>
@@ -198,7 +198,7 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                           name='status'
                           value={form.status}
                           onChange={handleChange}
-                          className='w-full p-2 rounded bg-white text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
+                          className='w-full p-2 rounded bg-[#f8f7f2] text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
                       >
                           <option value='upcoming'>upcoming</option>
                           <option value='missed'>missed</option>
@@ -216,7 +216,7 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                       value={form.endDate}
                       min={startDate}
                       onChange={handleChange}
-                      className='w-full p-2 rounded bg-white text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
+                      className='w-full p-2 rounded bg-[#f8f7f2] text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
                   />
               </div>
 
