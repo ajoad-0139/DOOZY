@@ -30,6 +30,8 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
         status: status,
         endDate: endDate,
     })
+    const end = new Date(endDate)
+    const isMissed = now !== null && now > end && status !== "completed";
 
     const dispatch = useAppDispatch()
 
@@ -85,8 +87,8 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                 </div>
                 <div className='w-px h-3 mx-2 bg-gray-600'/>
                 <div className='flex items-center gap-1'>
-                    <Info style={{color: statusColor.text}} className='size-4'/>
-                    <p style={{color: statusColor.text}} className='text-xs'>{status}</p>
+                    <Info style={isMissed?{color:"#fb2c36"}:{color: statusColor.text}} className='size-4'/>
+                    <p style={isMissed?{color:"#fb2c36"}:{color: statusColor.text}} className='text-xs'>{isMissed?"missed": status}</p>
                 </div>
             </div>
 
