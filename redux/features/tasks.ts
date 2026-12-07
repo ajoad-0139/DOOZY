@@ -5,10 +5,12 @@ import { RootState } from "../lib/store";
 
 interface tasksInitialStateType {
     viewedTask : taskType | null
+    deleteTaskId : string | number | null
 }
 
 const initialState : tasksInitialStateType = {
-    viewedTask : null
+    viewedTask : null,
+    deleteTaskId : null
 }
 
 const taskSlice = createSlice({
@@ -20,11 +22,18 @@ const taskSlice = createSlice({
         },
         resetViewedTask(state){
             state.viewedTask=null
+        },
+        setDeleteTaskId(state, action){
+            state.deleteTaskId = action.payload
+        },
+        resetDeleteTaskId(state) {
+            state.deleteTaskId = null
         }
     }
 })
 
 export default taskSlice.reducer;
-export const  {setViewedTask, resetViewedTask} = taskSlice.actions;
+export const  {setViewedTask, resetViewedTask, setDeleteTaskId, resetDeleteTaskId} = taskSlice.actions;
 
 export const currentViewedTask = (state : RootState) => state.tasks.viewedTask;
+export const currentDeleteTaskId = (state : RootState) => state.tasks.deleteTaskId;

@@ -1,12 +1,12 @@
 'use client'
 
-import { resetViewedTask, setViewedTask } from '@/redux/features/tasks'
+import { resetViewedTask, setDeleteTaskId, setViewedTask } from '@/redux/features/tasks'
 import { useAppDispatch } from '@/redux/lib/hooks'
 import { taskType } from '@/types/task'
 import { defaultEventColor, taskColors } from '@/assets/color_pallete'
 import { formatTaskDate } from '@/lib/utils'
 import { useEffect, useState } from 'react'
-import { CalendarDays, CircleCheck, CircleDot, Clock, Edit3, Flag, Info, Star, X } from 'lucide-react'
+import { CalendarDays, CircleCheck, CircleDot, Clock, Delete, Edit3, Flag, Info, Star, Trash2, X } from 'lucide-react'
 
 const getDuration = (start: string, end: string) => {
     const minutes = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000)
@@ -17,7 +17,7 @@ const getDuration = (start: string, end: string) => {
 }
 
 const TaskPreviewCard = ({task}:{task:taskType}) => {
-    const {title, description, status, priority, startDate, endDate } = task
+    const {title, description, status, priority, startDate, endDate , id} = task
     const priorityColor = taskColors.get(priority) ?? defaultEventColor
     const statusColor = taskColors.get(status) ?? defaultEventColor
 
@@ -60,7 +60,7 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
     },[task])
 
   return (
-    <div className='w-full h-full bg-[#f3efe3] flex flex-col items-start justify-start rounded-lg relative py-2 px-4'>
+    <div className='  w-full h-full bg-[#f3efe3] flex flex-col items-start justify-start rounded-lg relative py-2 px-4'>
         <button onClick={()=>dispatch(resetViewedTask())} className='absolute top-2 right-2 cursor-pointer'>
             <X className='text-red-600 size-7'/>
         </button>
@@ -71,7 +71,10 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
             <h2 className='w-full pr-10 wrap-break-word text-xl text-gray-800/90 flex items-center'>
                 {title}
                 <button onClick={()=>setIsEdit(true)} className='cursor-pointer'>
-                    <Edit3 className='size-4 ml-2 text-gray-500'/>
+                    <Edit3 className='size-4 ml-2 text-green-600'/>
+                </button>
+                <button onClick={()=>{dispatch(setDeleteTaskId(id))}} className='cursor-pointer'>
+                    <Trash2 className='size-4 ml-2 text-red-500'/>
                 </button>
             </h2>
 
@@ -87,16 +90,18 @@ const TaskPreviewCard = ({task}:{task:taskType}) => {
                 </div>
             </div>
 
-            <div className='w-full flex items-center justify-start gap-2 pt-3'>
+            {
+                status !=='completed' && <div className='w-full flex items-center justify-start gap-2 pt-3'>
                 <button className="cursor-pointer flex items-center gap-2 text-xs font-semibold text-white bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg shadow-sm transition-colors">
                     <CircleCheck className="size-4" />
                     <span>Mark as done</span>
                 </button>
             </div>
+            }
 
             <div className='w-full h-px my-3 bg-gray-600/20'/>
 
-            <div className='w-full min-h-0 flex-1 overflow-y-auto flex flex-col gap-4 pr-1'>
+            <div className='w-full min-h-0 flex-1 overflow-y-auto thin-scroll flex flex-col gap-4 pr-1'>
                 <div className='flex flex-col items-start gap-1'>
                     <h3 className='text-sm font-semibold text-gray-500'>Description</h3>
                     <p className='w-full whitespace-pre-line wrap-break-word text-xs text-gray-500'>{description}</p>

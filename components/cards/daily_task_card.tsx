@@ -55,9 +55,11 @@ const DailyTaskCard = ({ task}: {task:taskType}) => {
     </div>
 
     <div className="flex shrink-0 flex-wrap items-center gap-2">
-      <button className="bg-green-100 cursor-pointer flex gap-1 items-center text-gray-700 hover:bg-green-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
-        <span>Mark as done</span>
-      </button>
+      {
+        status !=="completed" && <button className="bg-green-100 cursor-pointer flex gap-1 items-center text-gray-700 hover:bg-green-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
+            <span>Mark as done</span>
+        </button>
+      }
       <button onClick={()=>dispatch(setViewedTask(task))} className="bg-indigo-100 cursor-pointer flex items-center gap-1 text-indigo-700 hover:bg-indigo-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
         <span>View task</span>
       </button>

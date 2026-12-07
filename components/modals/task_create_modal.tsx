@@ -4,7 +4,7 @@ import { useAppSelector } from "@/redux/lib/hooks"
 import TaskCreateForm from "../forms/task_form"
 import { currentIsOpenTaskModal } from "@/redux/features/utils"
 
-const TaskModal = () => {
+const TaskCreateModal = () => {
     const isOpenTaskModal = useAppSelector(currentIsOpenTaskModal)
   return (
     <div className={!isOpenTaskModal?'hidden':'fixed inset-0 z-30 backdrop-blur-xs'}>
@@ -17,4 +17,4 @@ const TaskModal = () => {
   )
 }
 
-export default TaskModal
+export default TaskCreateModal
