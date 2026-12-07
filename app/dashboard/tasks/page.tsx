@@ -1,8 +1,9 @@
-import React from 'react'
+import TasksContainer from "@/components/containers/tasks_container";
+
 
 const TaskPage = () => {
   return (
-    <div>TaskPage</div>
+    <TasksContainer/>
   )
 }
 

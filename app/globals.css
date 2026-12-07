@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+.thin-scroll {
+  scrollbar-width: thin;                      /* narrow bar */
+  scrollbar-color: transparent transparent;   /* slider | track: hidden by default */
+}
+
+.thin-scroll:hover {
+  scrollbar-color: #fffbef #f6f6f3;           /* slider | track: shown on hover */
+}

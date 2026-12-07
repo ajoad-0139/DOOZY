@@ -3,7 +3,7 @@ export type taskType = {
   title: string;
   description: string;
   priority: "high" | "medium" | "low";
-  status: "upcoming" | "missed";
+  status: "upcoming" | "missed" |"completed";
   startDate: string; 
   endDate: string;   
 };

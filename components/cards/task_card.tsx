@@ -37,19 +37,17 @@ const TaskCard = ({ task}: {task:taskType}) => {
           Due on : <span className="text-gray-500">{formatTaskDate(endDate, now)}</span>
         </p>
         <div className="w-px h-3 mx-2 bg-gray-600" />
-        <p style={{ color: priorityColor.text }} className="text-xs">{priority}</p>
-        <div className="w-px h-3 mx-2 bg-gray-600" />
-        <p style={{ color: statusColor.text }} className="text-xs">{status}</p>
-      </div>
+          <p style={{ color: priorityColor.text }} className="text-xs">{priority}</p>
+          <div className="w-px h-3 mx-2 bg-gray-600" />
+          <p style={{ color: statusColor.text }} className="text-xs">{status}</p>
+        </div>
     </div>
 
     <div className="flex shrink-0 flex-wrap items-center gap-2">
       <button className="bg-green-100 cursor-pointer flex gap-1 items-center text-gray-700 hover:bg-green-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
-        <CheckCheck className="size-4" />
         <span>Mark as done</span>
       </button>
       <button onClick={()=>dispatch(setViewedTask(task))} className="bg-indigo-100 cursor-pointer flex items-center gap-1 text-indigo-700 hover:bg-indigo-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
-        <Eye className="size-4" />
         <span>View task</span>
       </button>
     </div>
