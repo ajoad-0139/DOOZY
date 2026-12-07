@@ -101,10 +101,10 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
                                 const height = Math.max(((end.getTime() - start.getTime()) / 3600000) * HOUR_HEIGHT, 22);
 
                                 const color = task.priority === "high"
-                                    ? "border-pink-400 bg-pink-100"
-                                    : task.priority === "low"
-                                    ? "border-teal-400 bg-teal-100"
-                                    : "border-blue-500 bg-blue-100";
+                                    ? "bg-pink-100"
+                                    : task.priority === "medium"
+                                    ? "bg-teal-100"
+                                    : "bg-blue-100";
 
                                 return (
                                     <button
@@ -112,7 +112,7 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
                                         onClick={() => dispatch(setViewedTask(task))}
                                         title={task.title}
                                         style={{ top, height }}
-                                        className={`absolute inset-x-1 cursor-pointer overflow-hidden rounded-md border-l-[3px] px-2 py-1 text-left shadow-sm transition-shadow hover:z-10 hover:shadow-md ${color}`}
+                                        className={`absolute inset-x-1 cursor-pointer overflow-hidden rounded-md px-2 py-1 text-left shadow-sm transition-shadow hover:z-10 hover:shadow-md ${color}`}
                                     >
                                         <p className="truncate text-xs font-medium text-gray-800">{task.title}</p>
 

@@ -58,7 +58,7 @@ const TasksContainer = () => {
               <TaskFilters/>
           </div>
 
-          <div className=" thin-scroll  w-full flex-1 min-h-0 overflow-y-auto pr-2">
+          <div className=" thin-scroll view-fade  w-full flex-1 min-h-0 overflow-y-auto pr-2">
             <ViewComponent tasks={dummyTasks} />
           </div>
         </div>

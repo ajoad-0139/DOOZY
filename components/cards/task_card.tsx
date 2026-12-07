@@ -23,7 +23,6 @@ const TaskCard = ({ task}: {task:taskType}) => {
     useEffect(()=>{
       setNow(new Date())
     },[])
-    if(!now) return <div className=""> loding...</div>
   return (
   <div className="w-full bg-[#f3efe3] flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-4 py-2 rounded-md shadow-md hover:shadow-lg">
     <div className="flex min-w-0 flex-1 flex-col items-start justify-start">
@@ -34,7 +33,10 @@ const TaskCard = ({ task}: {task:taskType}) => {
 
       <div className="flex flex-wrap items-center gap-y-1 mt-0.5">
         <p className="text-xs text-red-500">
-          Due on : <span className="text-gray-500">{formatTaskDate(endDate, now)}</span>
+            Due on :{" "}
+            <span className="inline-block min-w-16 text-gray-500">
+              {now ? formatTaskDate(endDate, now) : ""}
+            </span>
         </p>
         <div className="w-px h-3 mx-2 bg-gray-600" />
           <p style={{ color: priorityColor.text }} className="text-xs">{priority}</p>

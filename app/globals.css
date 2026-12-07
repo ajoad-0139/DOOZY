@@ -8,3 +8,15 @@
 .thin-scroll:hover {
   scrollbar-color: #fffbef #f6f6f3;           /* slider | track: shown on hover */
 }
+
+
+.view-fade {
+  animation: view-fade 0.2s ease-out;
+}
+@keyframes view-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-fade { animation: none; }
+}
