@@ -2,12 +2,14 @@ import Topbar from "@/components/topbar";
 import Sidebar from "../../components/sidebar";
 import TaskCreateModal from "@/components/modals/task_create_modal";
 import TaskDeleteModal from "@/components/modals/task_delete_modal";
+import TaskSearchModal from "@/components/modals/task_search_modal";
 
 const DashboardLayout = ({children}: Readonly<{ children: React.ReactNode }>) => {
   return (
     <div className="w-full h-screen flex overflow-hidden">
       <TaskCreateModal/>
       <TaskDeleteModal/>
+      <TaskSearchModal/>
       <div className="shrink-0 h-full">
         <Sidebar />
       </div>

@@ -1,13 +1,38 @@
+export type TaskCategory = "personal" | "hobby" | "work";
+export type TaskPriority = "high" | "medium" | "low";
+export type TaskStatus = "pending" | "completed";
+
 export type taskType = {
   id: string | number;
   title: string;
   description: string;
-  priority: "high" | "medium" | "low";
-  status: "upcoming" | "missed" |"completed";
-  startDate: string; 
-  endDate: string;   
+  category: TaskCategory;
+  priority: TaskPriority;
+  status: TaskStatus;
+  startDate: string;
+  endDate: string;
 };
+
 
 export type TaskViewProps = {
   tasks: taskType[];
+};
+
+export type TaskCreateInput = {
+  title: string;
+  description?: string;
+  category?: TaskCategory;
+  priority?: TaskPriority;
+  status?: TaskStatus;
+  startDate: string;
+  endDate: string;
+};
+
+export type TaskUpdateInput = Partial<TaskCreateInput>;
+
+export type TaskListFilters = {
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  category?: TaskCategory;
+  search?: string;
 };

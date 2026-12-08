@@ -3,7 +3,7 @@ import banner from "../../public/dashboard_banner.png"
 import { CircleSmall } from "lucide-react";
 import Link from "next/link";
 
-const categories = [{label:"All", value:"all"},
+const categories = [{label:"All", value:""},
   {label:"Today", value:"today"},
   {label:"Missed", value:"missed"},
   {label:"Work", value:"work"},
