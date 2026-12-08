@@ -1,5 +1,4 @@
 import { LayoutList } from 'lucide-react'
-import React from 'react'
 
 const AuthLayout = ({children}: Readonly<{ children: React.ReactNode }>) => {
   return (

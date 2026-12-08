@@ -1,8 +1,8 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useState } from "react"
+import type { LoginValues } from "@/types/auth";
 
-type LoginValues = { email: string; password: string }
 
 const LoginForm = ({ onSubmit, loading = false }: { onSubmit: (values: LoginValues) => void; loading?: boolean }) => {
     const [values, setValues] = useState<LoginValues>({ email: "", password: "" })

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 const ACCESS_TOKEN_KEY = "access_token";
 const REFRESH_TOKEN_KEY = "refresh_token";
 
-const API_URL = process.env.DOOZY_API_BASE_URL;
+const API_URL = process.env.NEXT_PUBLIC_DOOZY_API_BASE_URL;
 
 export async function middleware(request: NextRequest) {
   const accessToken = request.cookies.get(ACCESS_TOKEN_KEY)?.value;

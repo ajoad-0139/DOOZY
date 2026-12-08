@@ -1,12 +1,16 @@
 import { configureStore } from '@reduxjs/toolkit'
 import utils from '../features/utils'
 import tasks from '../features/tasks'
+import { baseApi } from '../features/api/base_api'
 
 export const store = configureStore({
   reducer: {
     utils,
-    tasks
+    tasks,
+    [baseApi.reducerPath]: baseApi.reducer,
   },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(baseApi.middleware),
 })
 
 
