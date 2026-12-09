@@ -18,11 +18,11 @@ const LoginPage = () => {
             console.log("register error:", err.status, JSON.stringify(err.data, null, 2))
             throw new Error(getErrorMessage(err) ?? "Login failed.")
         }
-        router.push("/dashboard/tasks")
+        router.push("/dashboard")
     }
   return (
     <div className='w-full h-full flex flex-col'>
-        <LoginForm onSubmit={handleLogin}/>
+        <LoginForm onSubmit={handleLogin} loading={isLoading}/>
         <div className="w-full flex justify-start items-center gap-2 px-6 my-4">
             <p className='text-xs text-gray-600'>Create a new account!</p>
             <Link href='/auth/register' className='cursor-pointer text-blue-700 text-sm'>Sigup</Link>

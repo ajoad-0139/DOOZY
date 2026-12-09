@@ -1,1 +1,1 @@
-export type LoginValues = { email: string; password: string }
+export type LoginValues = { username: string; password: string }

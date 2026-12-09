@@ -5,7 +5,7 @@ import type { LoginValues } from "@/types/auth";
 
 
 const LoginForm = ({ onSubmit, loading = false }: { onSubmit: (values: LoginValues) => void; loading?: boolean }) => {
-    const [values, setValues] = useState<LoginValues>({ email: "", password: "" })
+    const [values, setValues] = useState<LoginValues>({ username: "", password: "" })
     const [error, setError] = useState("")
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -15,16 +15,16 @@ const LoginForm = ({ onSubmit, loading = false }: { onSubmit: (values: LoginValu
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault()
-        if (!values.email.trim() || !values.password) return setError("Email and password are required.")
-        onSubmit({ ...values, email: values.email.trim() })
+        if (!values.username.trim() || !values.password) return setError("Email and password are required.")
+        onSubmit({ ...values, username: values.username.trim() })
     }
 
     return (
         <form onSubmit={handleSubmit} className="w-full  flex flex-col gap-3 p-6 rounded-md ">
             <h1 className="text-sm font-semibold text-gray-700">Log in</h1>
 
-            <input name="email" type="email" placeholder="Email" autoComplete="email"
-                value={values.email} onChange={handleChange}
+            <input name="username" type="username" placeholder="username" autoComplete="username"
+                value={values.username} onChange={handleChange}
                 className="w-full bg-[#f5f0e2] text-xs text-gray-700 px-3 py-2 rounded-md border border-gray-300 outline-none focus:border-green-700" />
 
             <input name="password" type="password" placeholder="Password" autoComplete="current-password"

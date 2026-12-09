@@ -10,67 +10,62 @@ export async function middleware(request: NextRequest) {
   const accessToken = request.cookies.get(ACCESS_TOKEN_KEY)?.value;
   const refreshToken = request.cookies.get(REFRESH_TOKEN_KEY)?.value;
 
-  if (!accessToken || !refreshToken) {
+  if (!refreshToken) {
     return redirectToLogin(request);
   }
 
   try {
-    const profileResponse = await fetch(
-      `${API_URL}/auth/me`,
-      {
+    if (accessToken) {
+      const profileResponse = await fetch(`${API_URL}/auth/me`, {
         method: "GET",
         headers: {
-          Authorization: `Bearer ${accessToken}`,
+          Cookie: `${ACCESS_TOKEN_KEY}=${accessToken}`,
         },
         cache: "no-store",
-      }
-    );
+      });
 
-    if (profileResponse.ok) {
-      return NextResponse.next();
+      if (profileResponse.ok) {
+        return NextResponse.next();
+      }
+
+      if (profileResponse.status !== 401) {
+        return redirectToLogin(request);
+      }
     }
 
-    if (profileResponse.status !== 401) {
-      return redirectToLogin(request);
-    }
-
-    const refreshResponse = await fetch(
-      `${API_URL}/auth/refresh`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          refreshToken,
-        }),
-        cache: "no-store",
-      }
-    );
+    const refreshResponse = await fetch(`${API_URL}/auth/refresh`, {
+      method: "POST",
+      headers: {
+        Cookie: `${REFRESH_TOKEN_KEY}=${refreshToken}`,
+      },
+      cache: "no-store",
+    });
 
     if (!refreshResponse.ok) {
       return redirectToLogin(request);
     }
 
-    const refreshData = await refreshResponse.json();
+    const setCookies = refreshResponse.headers.getSetCookie();
 
-    const newAccessToken = refreshData.access_token;
-    const newRefreshToken = refreshData.refresh_token;
+    const newAccessCookie = setCookies.find((cookie) =>
+      cookie.startsWith(`${ACCESS_TOKEN_KEY}=`)
+    );
 
-    if (!newAccessToken || !newRefreshToken) {
+    if (!newAccessCookie) {
       return redirectToLogin(request);
     }
 
-    const newProfileResponse = await fetch(
-      `${API_URL}/auth/me`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${newAccessToken}`,
-        },
-        cache: "no-store",
-      }
-    );
+    const newAccessToken = newAccessCookie
+      .split(";")[0]
+      .substring(`${ACCESS_TOKEN_KEY}=`.length);
+
+    const newProfileResponse = await fetch(`${API_URL}/auth/me`, {
+      method: "GET",
+      headers: {
+        Cookie: `${ACCESS_TOKEN_KEY}=${newAccessToken}`,
+      },
+      cache: "no-store",
+    });
 
     if (!newProfileResponse.ok) {
       return redirectToLogin(request);
@@ -78,25 +73,12 @@ export async function middleware(request: NextRequest) {
 
     const response = NextResponse.next();
 
-    response.cookies.set({
-      name: ACCESS_TOKEN_KEY,
-      value: newAccessToken,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
-
-    response.cookies.set({
-      name: REFRESH_TOKEN_KEY,
-      value: newRefreshToken,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
+    for (const cookie of setCookies) {
+      response.headers.append("Set-Cookie", cookie);
+    }
 
     return response;
+
   } catch (error) {
     console.error("Authentication validation failed:", error);
 
@@ -109,13 +91,17 @@ function redirectToLogin(request: NextRequest) {
 
   const response = NextResponse.redirect(loginUrl);
 
-  response.cookies.set("redirect_after_login", request.nextUrl.pathname + request.nextUrl.search, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 300,
-  });
+  response.cookies.set(
+    "redirect_after_login",
+    request.nextUrl.pathname + request.nextUrl.search,
+    {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 300,
+    }
+  );
 
   return response;
 }

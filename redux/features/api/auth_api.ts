@@ -1,6 +1,6 @@
 import { baseApi } from "./base_api";
 
-type LoginInput = { email: string; password: string };
+type LoginInput = { username: string; password: string };
 type RegisterInput = { username: string; email: string; password: string };
 
 export const authApi = baseApi.injectEndpoints({
