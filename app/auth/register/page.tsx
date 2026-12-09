@@ -5,6 +5,7 @@ import { useRegisterMutation } from '@/redux/features/api/auth_api'
 import { getErrorMessage } from '@/redux/lib/hooks'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 const RegisterPage = () => {
     const router = useRouter()
@@ -13,7 +14,7 @@ const RegisterPage = () => {
     const handleRegister = async (values: { username: string; email: string; password: string }) => {
         try {
             const res = await register(values).unwrap()
-            console.log(res, "res")
+            toast.success("registration successful")
         } catch (err: any) {
             console.log("register error:", err.status, JSON.stringify(err.data, null, 2))
             throw new Error(getErrorMessage(err) ?? "Registration failed.")

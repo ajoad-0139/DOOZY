@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ReduxProvider } from "./providers";
 import {Syncopate} from "next/font/google"
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className={`${syncopate.variable}`}>
         <ReduxProvider>
+          <Toaster richColors expand={false} visibleToasts={3} position='top-center'/>
           <main className="w-screen h-screen bg-[#FFFAF3] text-neutral-100 ">
               {children}
           </main>

@@ -6,6 +6,7 @@ import { getErrorMessage } from '@/redux/lib/hooks'
 import type { LoginValues } from '@/types/auth'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 const LoginPage = () => {
     const router = useRouter()
@@ -14,6 +15,7 @@ const LoginPage = () => {
     const handleLogin = async (values: LoginValues) => {
         try {
             await login(values).unwrap()
+            toast.success("login successful")
         } catch (err: any) {
             console.log("register error:", err.status, JSON.stringify(err.data, null, 2))
             throw new Error(getErrorMessage(err) ?? "Login failed.")
