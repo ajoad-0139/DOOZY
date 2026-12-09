@@ -11,9 +11,10 @@ import { currentSelectedView, setSelectedView, toggleIsOpenTaskModal } from "@/r
 import DailyView from "../views/daily_view";
 import WeeklyView from "../views/weekly_view";
 import MonthlyView from "../views/monthly_view";
-import { useEffect, type ComponentType } from "react";
-import type { TaskViewProps } from "@/types/task";
+import { useEffect, useMemo, type ComponentType } from "react";
+import type { TaskCategory, TaskViewProps } from "@/types/task";
 import { useGetTasksQuery } from "@/redux/features/api/task_api";
+import { taskSkeletons } from "../skeletons/task_skeleton";
 
 const taskViews = new Map<string, ComponentType<TaskViewProps>>([
   ["daily", DailyView],
@@ -30,31 +31,55 @@ const TasksContainer = ({slug}:{slug?:string}) => {
 
   const dispatch = useAppDispatch()
 
-  useEffect(()=>{
-    if(slug==='work' || slug==='personal' || slug==='hobby') {
-      dispatch(setTaskFilters({category:slug}))
-    }
-  },[slug])
+  const category : TaskCategory = slug === "work" || slug === "personal" || slug === "hobby" ? slug : undefined;
 
-  const { data: tasks = [], isLoading, isFetching, error, refetch } =
-  useGetTasksQuery(taskFilters);
+  const queryFilters = useMemo(
+    () => ({
+      ...taskFilters,
+      category,
+    }),
+    [taskFilters, category]
+  );
 
-  if (isLoading) return <p>Loading…</p>;
-  if (error) return <p>{getErrorMessage(error)} <button onClick={refetch}>Retry</button></p>;
-  console.log(tasks, "tasks")
-  return (
-    <div
-      className="grid w-full h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-4 transition-[grid-template-columns] duration-300 ease-in-out motion-reduce:transition-none"
-      style={{ gridTemplateColumns: isOpen ? "1fr 1fr" : "1fr 0fr" }}
-    >
-      {/* Left column */}
-      <div className="min-w-0 min-h-0 flex justify-center">
-        <div
-            className={`w-full h-full min-h-0 flex flex-col items-start justify-start transition-[max-width] duration-300 ease-in-out motion-reduce:transition-none ${
-              isOpen ? "max-w-full" : "max-w-[60%]"
-            }`}
+  const { data: tasks = [], isLoading, isFetching, error, refetch,} = useGetTasksQuery(queryFilters);
+
+  
+
+  const view = selectedView ?? "generic";
+  const SkeletonComponent = taskSkeletons[view] ?? taskSkeletons.generic;
+
+  let content;
+  if (isLoading) {
+    content = <SkeletonComponent />;
+  } else if (error) {
+    content = (
+      <div className="w-full mt-2 px-8">
+        <div className="w-full py-6 flex flex-col items-start gap-2 bg-[#f7f3e8] px-4 rounded-md shadow-sm">
+          <p className="text-sm font-semibold text-gray-500">
+            {getErrorMessage(error)}
+          </p>
+          <button
+            onClick={() => refetch()}
+            className="text-xs text-green-600 rounded-md border border-green-600 px-3 h-8 bg-white hover:text-green-700 hover:border-green-700 cursor-pointer"
           >
-          <div className="flex w-full shrink-0 items-center justify-center gap-2 pb-4">
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  } else {
+    content = <ViewComponent tasks={tasks} />;
+  }
+
+return (
+  <div
+    className="grid w-full h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-4  duration-300 ease-in-out motion-reduce:transition-none"
+    style={{ gridTemplateColumns: isOpen ? "1fr 1fr" : "1fr 0fr" }}
+  >
+    {/* Left column */}
+    <div className="min-w-0 min-h-0 flex justify-center">
+      <div className={`w-full h-full min-h-0 flex flex-col items-start justify-start  duration-300 ease-in-out motion-reduce:transition-none ${isOpen ? "max-w-full" : "max-w-[60%]"}`}>
+        <div className="flex w-full shrink-0 items-center justify-center gap-2 pb-4">
             <div className="max-w-[50%] flex-1 flex h-10 bg-white items-center border border-gray-700/40 px-2 py-px pl-4 rounded-md">
                 <input type="text" placeholder="Find your task" className=" flex-1 h-full text-gray-800/80 text-xs outline-none"/>
                 <Search className="text-gray-700/50"/>
@@ -75,16 +100,15 @@ const TasksContainer = ({slug}:{slug?:string}) => {
               </button>
           </div>
 
-          <div className=" thin-scroll view-fade  w-full flex-1 min-h-0 overflow-y-auto px-2 pl-4">
-            <ViewComponent tasks={tasks} />
-          </div>
+        <div className="thin-scroll view-fade w-full flex-1 min-h-0 overflow-y-auto px-2 pl-4">
+          {content}
         </div>
       </div>
-
-      {/* Right column */}
-      <TaskPreviewContainer />
     </div>
-  )
-}
 
+    {/* Right column */}
+    <TaskPreviewContainer />
+  </div>
+);
+}
 export default TasksContainer

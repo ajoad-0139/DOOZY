@@ -3,6 +3,7 @@
 import type { TaskViewProps } from "@/types/task";
 import { useAppDispatch } from "@/redux/lib/hooks";
 import { setViewedTask } from "@/redux/features/tasks";
+import { memo, useMemo, useRef } from "react";
 
 const MAX_VISIBLE = 3; // tasks shown per day before "+N more"
 
@@ -19,40 +20,54 @@ const chipColors: Record<string, string> = {
 const MonthlyView = ({ tasks }: TaskViewProps) => {
   const dispatch = useAppDispatch();
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
 
-  // first and last day of the current month
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const lastOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+  
+
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+  // // first and last day of the current month
+  // const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  // const lastOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
 
-  // grid starts on the Sunday before (or on) the 1st and fills whole weeks
-  const weekCount = Math.ceil((firstOfMonth.getDay() + lastOfMonth.getDate()) / 7);
+  // // grid starts on the Sunday before (or on) the 1st and fills whole weeks
+  // const weekCount = Math.ceil((firstOfMonth.getDay() + lastOfMonth.getDate()) / 7);
+  const days = useMemo(() => {
+    // parse and sort once, not once per cell
+    const parsed = tasks
+      .map((task) => ({
+        task,
+        start: new Date(task.startDate).getTime(),
+        end: new Date(task.endDate).getTime(),
+      }))
+      .sort((a, b) => a.start - b.start);
 
-  const days = Array.from({ length: weekCount * 7 }, (_, i) => {
-    const date = new Date(firstOfMonth);
-    date.setDate(1 - firstOfMonth.getDay() + i);
+    const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    const weekCount = Math.ceil((firstOfMonth.getDay() + lastOfMonth.getDate()) / 7);
 
-    const nextDay = new Date(date);
-    nextDay.setDate(nextDay.getDate() + 1);
+    return Array.from({ length: weekCount * 7 }, (_, i) => {
+      const date = new Date(firstOfMonth);
+      date.setDate(1 - firstOfMonth.getDay() + i);
 
-    const dayTasks = tasks
-      .filter((task) => {
-        const start = new Date(task.startDate);
-        const end = new Date(task.endDate);
+      const nextDay = new Date(date);
+      nextDay.setDate(nextDay.getDate() + 1); // DST-safe
 
-        return start < nextDay && end > date;
-      })
-      .sort(
-        (a, b) =>
-          new Date(a.startDate).getTime() -
-          new Date(b.startDate).getTime()
-      );
+      const dayStart = date.getTime();
+      const dayEnd = nextDay.getTime();
 
-    return { date, tasks: dayTasks };
-  });
-
+      return {
+        date,
+        tasks: parsed
+          .filter((p) => p.start < dayEnd && p.end > dayStart)
+          .map((p) => p.task),
+      };
+    });
+  }, [tasks, today]);
+  
   return (
     <div className="w-full min-w-160 text-gray-900 p-8 relative">
       {/* Weekday header */}
@@ -119,4 +134,4 @@ const MonthlyView = ({ tasks }: TaskViewProps) => {
   );
 };
 
-export default MonthlyView;
+export default memo(MonthlyView);

@@ -1,11 +1,12 @@
 'use client'
 
 import Image from "next/image"
-import { CalendarDays, CircleCheck, CirclePlus, CircleX, Layers2, PanelLeft, Search, StickyNote } from "lucide-react"
+import { CalendarDays, CircleCheck, CirclePlus, CircleX, Layers2, LayoutList, PanelLeft, Search, StickyNote } from "lucide-react"
 import { useAppDispatch, useAppSelector } from "@/redux/lib/hooks"
 import { currentIsExpandDashboardSidebar, toggleIsExpandDashboardSidebar, toggleIsOpenTaskModal, toggleIsOpenTaskSearchModal } from "@/redux/features/utils"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { setTaskFilters } from "@/redux/features/tasks"
 
 
 const Sidebar = () => {
@@ -14,6 +15,7 @@ const Sidebar = () => {
     const sidebarText = `whitespace-nowrap overflow-hidden transition-opacity duration-200 ${isExpandDashboardSidebar ? 'opacity-100 delay-150' : 'opacity-0 delay-0'}`
     const router = useRouter()
     const handleTaskNavigation = ()=>{
+        dispatch(setTaskFilters({status:"completed"}))
         router.push("/dashboard/tasks")
     }
     return (
@@ -41,9 +43,9 @@ const Sidebar = () => {
                 <Search className="text-gray-700/70 size-5 group-hover:text-gray-800"/>
                 <p className={`${sidebarText}  group-hover:text-gray-800`}>Search</p>
             </button>
-            <Link href={"/dashboard/tasks/today"} className="flex items-center justify-start gap-2 cursor-pointer group">
-                <CalendarDays className="text-gray-700/70 size-5 group-hover:text-gray-800"/>
-                <p className={`${sidebarText} group-hover:text-gray-800 `}>Today</p>
+            <Link href={"/dashboard/tasks"} className="flex items-center justify-start gap-2 cursor-pointer group">
+                <LayoutList className="text-gray-700/70 size-5 group-hover:text-gray-800"/>
+                <p className={`${sidebarText} group-hover:text-gray-800 `}>All Tasks</p>
             </Link>
             <button onClick={handleTaskNavigation} className="flex items-center justify-start gap-2 cursor-pointer group">
                 <CircleCheck className="text-gray-700/70 size-5 group-hover:text-gray-800"/>

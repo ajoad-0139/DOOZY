@@ -25,7 +25,6 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
         });
     }, [startOfToday.getTime()]);
 
-    console.log(days)
 
     return (
         <div className="w-full min-w-160 text-gray-900">

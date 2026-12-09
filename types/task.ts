@@ -1,6 +1,6 @@
-export type TaskCategory = "personal" | "hobby" | "work";
+export type TaskCategory = "personal" | "hobby" | "work" |undefined;
 export type TaskPriority = "high" | "medium" | "low";
-export type TaskStatus = "pending" | "completed";
+export type TaskStatus = "pending" | "completed" |undefined;
 
 export type taskType = {
   id: string | number;
@@ -38,6 +38,8 @@ export type TaskListFilters = {
   startDate?: string | undefined;
   endDate?: string | undefined;
   sortBy?: "latest" | "oldest";
+  missed?:boolean;
+  today?:boolean;
 };
 
 export type ApiEnvelope<T> = { data: T; message: string };

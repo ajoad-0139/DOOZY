@@ -11,12 +11,23 @@ import type {
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getTasks: build.query<taskType[], TaskListFilters | void>({
-      query: (filters) => ({
-        url: "/tasks",
-        params: filters ?? undefined,
-      }),
-      transformResponse: (res: ApiEnvelope<taskType[]>) => res.data,
-      providesTags: ["Task"],
+        query: (filters) => {
+            const { sortBy, startDate, endDate, today, ...rest } = filters ?? {};
+
+            const params = Object.fromEntries(
+            Object.entries({
+                ...rest,
+                sort_by: sortBy,
+                start_date: startDate,
+                end_date: endDate,
+                today: today ? "true" : undefined,
+            }).filter(([, v]) => v !== undefined && v !== null && v !== "")
+            );
+
+            return { url: "/tasks", params };
+        },
+        transformResponse: (res: ApiEnvelope<taskType[]>) => res.data,
+        providesTags: ["Task"],
     }),
 
     getTask: build.query<taskType, string>({
@@ -37,7 +48,7 @@ export const tasksApi = baseApi.injectEndpoints({
 
     updateTask: build.mutation<
       taskType,
-      { id: string; changes: TaskUpdateInput }
+      { id: string |number; changes: TaskUpdateInput }
     >({
       query: ({ id, changes }) => ({
         url: `/tasks/${id}`,
@@ -48,7 +59,7 @@ export const tasksApi = baseApi.injectEndpoints({
       invalidatesTags: ["Task"],
     }),
 
-    deleteTask: build.mutation<void, string>({
+    deleteTask: build.mutation<void, string|number>({
       query: (id) => ({
         url: `/tasks/${id}`,
         method: "DELETE",

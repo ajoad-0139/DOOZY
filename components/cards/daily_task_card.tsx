@@ -3,8 +3,11 @@
 import { defaultEventColor, taskColors } from "@/assets/color_pallete";
 import { useEffect, useState } from "react";
 import { taskType } from "@/types/task";
-import { useAppDispatch } from "@/redux/lib/hooks";
-import { setViewedTask } from "@/redux/features/tasks";
+import { getErrorMessage, useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
+import { currentViewedTask, setViewedTask } from "@/redux/features/tasks";
+import { useUpdateTaskMutation } from "@/redux/features/api/task_api";
+import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
+import type { SerializedError } from "@reduxjs/toolkit";
 
 const time = (value: Date) =>
   value.toLocaleTimeString([], {
@@ -14,14 +17,18 @@ const time = (value: Date) =>
   });
 
 const DailyTaskCard = ({ task }: { task: taskType }) => {
-  const { title, priority, status, startDate, endDate } = task;
+  const { id, title, priority, status, startDate, endDate } = task;
   const priorityColor = taskColors.get(priority) ?? defaultEventColor;
   const start = new Date(startDate);
   const end = new Date(endDate);
 
   // `now` is only needed for the "missed" label, so it's set after mount
   const [now, setNow] = useState<Date | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   const dispatch = useAppDispatch();
+  const viewedTask = useAppSelector(currentViewedTask);
+  const [updateTask, { isLoading: isSaving }] = useUpdateTaskMutation();
 
   useEffect(() => {
     setNow(new Date());
@@ -30,7 +37,23 @@ const DailyTaskCard = ({ task }: { task: taskType }) => {
   // false on the first render, so server and client HTML match
   const isMissed = now !== null && now > end && status !== "completed";
 
-  // NOTE: no early "loading..." return. The card always renders in full.
+  const handleMarkDone = async () => {
+    setError(null);
+    try {
+      const updated = await updateTask({
+        id,
+        changes: { status: "completed" },
+      }).unwrap();
+
+      // keep the preview panel in sync if this task is open there
+      if (viewedTask?.id === id) {
+        dispatch(setViewedTask(updated));
+      }
+    } catch (err) {
+      setError(getErrorMessage(err as FetchBaseQueryError | SerializedError));
+    }
+  };
+
   return (
     <div className="w-full bg-[#f3efe3] flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-4 py-2 rounded-md shadow-md hover:shadow-lg">
       <div className="flex min-w-0 flex-1 flex-col items-start justify-start">
@@ -51,12 +74,18 @@ const DailyTaskCard = ({ task }: { task: taskType }) => {
             </>
           )}
         </div>
+
+        {error && <p className="mt-1 text-[10px] text-red-500">{error}</p>}
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {status !== "completed" && (
-          <button className="bg-green-100 cursor-pointer flex gap-1 items-center text-gray-700 hover:bg-green-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors">
-            <span>Mark as done</span>
+          <button
+            onClick={handleMarkDone}
+            disabled={isSaving}
+            className="bg-green-100 cursor-pointer flex gap-1 items-center text-gray-700 hover:bg-green-200 text-[10px] font-semibold px-3 py-1.5 rounded-full transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <span>{isSaving ? "Saving…" : "Mark as done"}</span>
           </button>
         )}
         <button

@@ -3,7 +3,7 @@ export type EventColor = {
   bg: string;
 };
 
-export const taskColors = new Map<string, EventColor>([
+export const taskColors = new Map<string | undefined, EventColor>([
   ["missed", { text: "#E85D7A", bg: "#FFF2F6" }],
   // ["low", { text: "#4269D8", bg: "#EFF3FF" }],
   ["color2", { text: "#258DBD", bg: "#EAF8FE" }],

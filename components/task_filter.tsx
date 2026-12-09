@@ -1,44 +1,57 @@
-
 'use client'
 
 import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
-import { TaskListFilters } from "@/types/task";
+import type { TaskListFilters } from "@/types/task";
 import { useAppDispatch } from "@/redux/lib/hooks";
 import { setTaskFilters } from "@/redux/features/tasks";
 
-const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
+const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<TaskListFilters>(filters);
   const dispatch = useAppDispatch();
 
-  const sortBy = filters.sortBy ?? "latest";
-  const priority = filters.priority ?? "all";
-  const status = filters.status ?? "all";
-  const fromDate = filters.startDate ?? "";
-  const toDate = filters.endDate ?? "";
+  const patch = (changes: Partial<TaskListFilters>) =>
+    setDraft((d) => ({ ...d, ...changes }));
+
+  const toggle = () => {
+    if (!open) setDraft(filters); // start from the currently applied filters
+    setOpen(!open);
+  };
+
+  const apply = () => {
+    dispatch(setTaskFilters(draft)); // one dispatch, one request
+    setOpen(false);
+  };
 
   const reset = () => {
-    dispatch(setTaskFilters({
+    const cleared: Partial<TaskListFilters> = {
       sortBy: "latest",
       priority: undefined,
       status: undefined,
       startDate: undefined,
       endDate: undefined,
-    }));
-  };
-
-  const applyFilter = () => {
+    };
+    setDraft((d) => ({ ...d, ...cleared }));
+    dispatch(setTaskFilters(cleared));
     setOpen(false);
   };
 
-  const fieldClass ="w-full appearance-none text-xs text-gray-800/70 rounded-md border border-gray-700/30 px-3 h-10 bg-white outline-none focus:border-blue-500";
+  const sortBy = draft.sortBy ?? "latest";
+  const priority = draft.priority ?? "all";
+  const status = draft.status ?? "all";
+  const fromDate = draft.startDate ?? "";
+  const toDate = draft.endDate ?? "";
+
+  const fieldClass =
+    "w-full appearance-none text-xs text-gray-800/70 rounded-md border border-gray-700/30 px-3 h-10 bg-white outline-none focus:border-blue-500";
   const labelClass = "block text-xs font-medium text-gray-800 mb-1.5";
 
   return (
     <div className="relative inline-block">
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
         className="flex items-center gap-2 h-10 px-3 rounded-md border border-gray-700/30 bg-white text-xs text-gray-800/80 hover:bg-gray-50"
       >
         <SlidersHorizontal className="h-4 w-4 text-gray-500" />
@@ -52,7 +65,11 @@ const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
           <div className="absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-gray-700/20 bg-white p-4 shadow-lg space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium text-gray-800">Filter tasks</h3>
-              <button type="button" onClick={() => setOpen(false)} className="p-1 rounded text-gray-500 hover:bg-gray-100">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="p-1 rounded text-gray-500 hover:bg-gray-100"
+              >
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -60,7 +77,13 @@ const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
             <div>
               <label className={labelClass}>Sort by</label>
               <div className="relative">
-                <select value={sortBy} onChange={(e) => dispatch(setTaskFilters({ sortBy: e.target.value as "latest" | "oldest" }))} className={fieldClass}>
+                <select
+                  value={sortBy}
+                  onChange={(e) =>
+                    patch({ sortBy: e.target.value as "latest" | "oldest" })
+                  }
+                  className={fieldClass}
+                >
                   <option value="latest">Latest first</option>
                   <option value="oldest">Oldest first</option>
                 </select>
@@ -71,16 +94,39 @@ const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
             <div>
               <label className={labelClass}>Date range</label>
               <div className="flex items-center gap-2">
-                <input type="date" value={fromDate} onChange={(e) => dispatch(setTaskFilters({ startDate: e.target.value || undefined }))} className={fieldClass} />
+                <input
+                  type="date"
+                  value={fromDate}
+                  max={toDate || undefined}
+                  onChange={(e) => patch({ startDate: e.target.value || undefined })}
+                  className={fieldClass}
+                />
                 <span className="text-xs text-gray-400">to</span>
-                <input type="date" value={toDate} onChange={(e) => dispatch(setTaskFilters({ endDate: e.target.value || undefined }))} className={fieldClass} />
+                <input
+                  type="date"
+                  value={toDate}
+                  min={fromDate || undefined}
+                  onChange={(e) => patch({ endDate: e.target.value || undefined })}
+                  className={fieldClass}
+                />
               </div>
             </div>
 
             <div>
               <label className={labelClass}>Priority</label>
               <div className="relative">
-                <select value={priority} onChange={(e) => dispatch(setTaskFilters({ priority: e.target.value === "all" ? undefined : e.target.value as TaskListFilters["priority"] }))} className={fieldClass}>
+                <select
+                  value={priority}
+                  onChange={(e) =>
+                    patch({
+                      priority:
+                        e.target.value === "all"
+                          ? undefined
+                          : (e.target.value as TaskListFilters["priority"]),
+                    })
+                  }
+                  className={fieldClass}
+                >
                   <option value="all">All priorities</option>
                   <option value="high">High priority</option>
                   <option value="medium">Medium priority</option>
@@ -93,7 +139,18 @@ const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
             <div>
               <label className={labelClass}>Status</label>
               <div className="relative">
-                <select value={status} onChange={(e) => dispatch(setTaskFilters({ status: e.target.value === "all" ? undefined : e.target.value as TaskListFilters["status"] }))} className={fieldClass}>
+                <select
+                  value={status}
+                  onChange={(e) =>
+                    patch({
+                      status:
+                        e.target.value === "all"
+                          ? undefined
+                          : (e.target.value as TaskListFilters["status"]),
+                    })
+                  }
+                  className={fieldClass}
+                >
                   <option value="all">All tasks</option>
                   <option value="pending">Pending</option>
                   <option value="completed">Completed</option>
@@ -102,12 +159,30 @@ const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
               </div>
             </div>
 
+            <label className="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!!draft.today}
+                  onChange={(e) => patch({ today: e.target.checked || undefined })}
+                  className="size-4 accent-green-600 cursor-pointer"
+                />
+                Today's tasks only
+            </label>
+
             <div className="flex justify-end">
-              <button type="button" onClick={applyFilter} className="h-9 px-3 rounded-md text-xs text-gray-700 hover:bg-gray-100">
-                Apply Filter
-              </button>
-              <button type="button" onClick={reset} className="h-9 px-3 rounded-md text-xs text-gray-700 hover:bg-gray-100">
+              <button
+                type="button"
+                onClick={reset}
+                className="h-9 px-3 rounded-md text-xs text-gray-700 hover:bg-gray-100"
+              >
                 Reset
+              </button>
+              <button
+                type="button"
+                onClick={apply}
+                className="h-9 px-3 rounded-md text-xs text-green-600 hover:bg-gray-100"
+              >
+                Apply Filter
               </button>
             </div>
           </div>
