@@ -1,4 +1,4 @@
-import { taskType } from "@/types/task";
+import {  TaskListFilters , taskType } from "@/types/task";
 import { createSlice } from "@reduxjs/toolkit";
 import { RootState } from "../lib/store";
 
@@ -6,11 +6,20 @@ import { RootState } from "../lib/store";
 interface tasksInitialStateType {
     viewedTask : taskType | null
     deleteTaskId : string | number | null
+    filters: TaskListFilters
 }
 
 const initialState : tasksInitialStateType = {
     viewedTask : null,
-    deleteTaskId : null
+    deleteTaskId : null,
+    filters: {
+        search: "",
+        status: undefined,
+        priority: undefined,
+        category: undefined,
+        startDate: undefined,
+        endDate : undefined
+    },
 }
 
 const taskSlice = createSlice({
@@ -28,12 +37,16 @@ const taskSlice = createSlice({
         },
         resetDeleteTaskId(state) {
             state.deleteTaskId = null
+        },
+        setTaskFilters(state, action) {
+            state.filters = {...state.filters, ...action.payload}
         }
     }
 })
 
 export default taskSlice.reducer;
-export const  {setViewedTask, resetViewedTask, setDeleteTaskId, resetDeleteTaskId} = taskSlice.actions;
+export const  {setViewedTask, resetViewedTask, setDeleteTaskId, resetDeleteTaskId, setTaskFilters} = taskSlice.actions;
 
 export const currentViewedTask = (state : RootState) => state.tasks.viewedTask;
 export const currentDeleteTaskId = (state : RootState) => state.tasks.deleteTaskId;
+export const currentTaskFilters = (state : RootState) => state.tasks.filters;

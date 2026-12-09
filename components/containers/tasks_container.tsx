@@ -3,16 +3,17 @@ import { ChevronDown, Plus, Search } from "lucide-react"
 import TaskFilters from "../task_filter"
 import TaskCard from "../cards/task_card"
 import TaskPreviewContainer from "./task_preview_container";
-import { useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
-import { currentViewedTask } from "@/redux/features/tasks";
+import { getErrorMessage, useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
+import { currentTaskFilters, currentViewedTask, setTaskFilters } from "@/redux/features/tasks";
 import { dummyTasks } from "@/data/dummy";
 import GenericView from "../views/generic_view";
 import { currentSelectedView, setSelectedView, toggleIsOpenTaskModal } from "@/redux/features/utils";
 import DailyView from "../views/daily_view";
 import WeeklyView from "../views/weekly_view";
 import MonthlyView from "../views/monthly_view";
-import type { ComponentType } from "react";
+import { useEffect, type ComponentType } from "react";
 import type { TaskViewProps } from "@/types/task";
+import { useGetTasksQuery } from "@/redux/features/api/task_api";
 
 const taskViews = new Map<string, ComponentType<TaskViewProps>>([
   ["daily", DailyView],
@@ -21,14 +22,26 @@ const taskViews = new Map<string, ComponentType<TaskViewProps>>([
   ["generic", GenericView],
 ]);
 
-const TasksContainer = () => {
+const TasksContainer = ({slug}:{slug?:string}) => {
   const isOpen = !!useAppSelector(currentViewedTask)
   const selectedView = useAppSelector(currentSelectedView);
   const ViewComponent = taskViews.get(selectedView ?? "generic") ?? GenericView;
+  const taskFilters = useAppSelector(currentTaskFilters)
 
   const dispatch = useAppDispatch()
 
+  useEffect(()=>{
+    if(slug==='work' || slug==='personal' || slug==='hobby') {
+      dispatch(setTaskFilters({category:slug}))
+    }
+  },[slug])
 
+  const { data: tasks = [], isLoading, isFetching, error, refetch } =
+  useGetTasksQuery(taskFilters);
+
+  if (isLoading) return <p>Loading…</p>;
+  if (error) return <p>{getErrorMessage(error)} <button onClick={refetch}>Retry</button></p>;
+  console.log(tasks, "tasks")
   return (
     <div
       className="grid w-full h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-4 transition-[grid-template-columns] duration-300 ease-in-out motion-reduce:transition-none"
@@ -55,7 +68,7 @@ const TasksContainer = () => {
                   </select>
                   <ChevronDown size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"/>
               </div>
-              <TaskFilters/>
+              <TaskFilters filters={taskFilters} />
               <button onClick={()=>dispatch(toggleIsOpenTaskModal())} className="text-xs flex items-center justify-center gap-1 text-green-600 rounded-md border border-green-600 px-3 hover:text-green-700 hover:border-green-700  h-10 bg-white cursor-pointer outline-none">
                   <Plus className="size-4"/>
                   <p>Add Task</p>
@@ -63,7 +76,7 @@ const TasksContainer = () => {
           </div>
 
           <div className=" thin-scroll view-fade  w-full flex-1 min-h-0 overflow-y-auto px-2 pl-4">
-            <ViewComponent tasks={dummyTasks} />
+            <ViewComponent tasks={tasks} />
           </div>
         </div>
       </div>

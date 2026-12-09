@@ -35,4 +35,9 @@ export type TaskListFilters = {
   priority?: TaskPriority;
   category?: TaskCategory;
   search?: string;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  sortBy?: "latest" | "oldest";
 };
+
+export type ApiEnvelope<T> = { data: T; message: string };

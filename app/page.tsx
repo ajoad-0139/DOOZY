@@ -1,11 +1,7 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
 
-export default function Home() {
-  return (
-    <div className="w-screen h-screen ">
-      <main className="w-full h-full flex items-center justify-center">
-        <p>hellow</p>
-      </main>
-    </div>
-  );
-}
+const HomePage = () => {
+  redirect("/dashboard");
+};
+
+export default HomePage;

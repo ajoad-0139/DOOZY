@@ -4,17 +4,21 @@ import { useAppDispatch } from '@/redux/lib/hooks'
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { toggleIsOpenTaskModal } from '@/redux/features/utils'
+import { useCreateTaskMutation } from '@/redux/features/api/task_api'
+import { TaskCreateInput } from '@/types/task'
 
-const initialForm = {
+const initialForm : TaskCreateInput = {
     title: '',
     description: '',
     priority: 'medium',
+    category:'personal',
     startDate: '',
     endDate: '',
 }
 
 const TaskCreateForm = () => {
     const [form, setForm] = useState(initialForm)
+    const [createTask, { isLoading }] = useCreateTaskMutation();
 
     const dispatch = useAppDispatch()
 
@@ -22,16 +26,18 @@ const TaskCreateForm = () => {
         setForm({ ...form, [e.target.name]: e.target.value })
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault()
-        // dispatch(addTask({
-        //     id: Date.now(),
-        //     ...form,
-        //     title: form.title.trim(),
-        //     status: 'upcoming',
-        // } as any))
-        setForm(initialForm)
-    }
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+
+        try {
+            await createTask(form).unwrap();
+
+            setForm(initialForm);
+            dispatch(toggleIsOpenTaskModal());
+        } catch (error) {
+            console.error("Failed to create task:", error);
+        }
+    };
 
     const handleCancel = () => {
         setForm(initialForm)
@@ -80,6 +86,21 @@ const TaskCreateForm = () => {
                 />
             </div>
 
+            {/* Category */}
+            <div>
+                <label htmlFor='category' className='block text-sm font-semibold text-gray-500 mb-1'>Category</label>
+                <select
+                    id='category'
+                    name='category'
+                    value={form.category}
+                    onChange={handleChange}
+                    className='w-full p-2 rounded bg-[#f8f7f2] text-gray-700 text-xs border border-gray-300 outline-none focus:border-gray-500 cursor-pointer'
+                >
+                    <option value='personal'>personal</option>
+                    <option value='work'>work</option>
+                    <option value='hobby'>hobby</option>
+                </select>
+            </div>
             {/* Priority */}
             <div>
                 <label htmlFor='priority' className='block text-sm font-semibold text-gray-500 mb-1'>Priority</label>

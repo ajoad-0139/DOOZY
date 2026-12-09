@@ -7,9 +7,8 @@ interface PageProps {
 
 const TaskContent = async ({ params }: PageProps) => {
     const { slug } = await params;
-    console.log(slug)
     return (
-        <TasksContainer/>
+        <TasksContainer slug={slug}/>
     );
 };
 

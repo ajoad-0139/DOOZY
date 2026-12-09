@@ -1,27 +1,35 @@
+
 'use client'
 
 import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { TaskListFilters } from "@/types/task";
+import { useAppDispatch } from "@/redux/lib/hooks";
+import { setTaskFilters } from "@/redux/features/tasks";
 
-const TaskFilters = () => {
+const TaskFilters = ({filters}:{filters:TaskListFilters}) => {
   const [open, setOpen] = useState(false);
-  const [sortBy, setSortBy] = useState("latest");
-  const [priority, setPriority] = useState("all");
-  const [status, setStatus] = useState("all");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const dispatch = useAppDispatch();
+
+  const sortBy = filters.sortBy ?? "latest";
+  const priority = filters.priority ?? "all";
+  const status = filters.status ?? "all";
+  const fromDate = filters.startDate ?? "";
+  const toDate = filters.endDate ?? "";
 
   const reset = () => {
-    setSortBy("latest");
-    setPriority("all");
-    setStatus("all");
-    setFromDate("");
-    setToDate("");
+    dispatch(setTaskFilters({
+      sortBy: "latest",
+      priority: undefined,
+      status: undefined,
+      startDate: undefined,
+      endDate: undefined,
+    }));
   };
 
-  const applyFilter = ()=>{
-
-  }
+  const applyFilter = () => {
+    setOpen(false);
+  };
 
   const fieldClass ="w-full appearance-none text-xs text-gray-800/70 rounded-md border border-gray-700/30 px-3 h-10 bg-white outline-none focus:border-blue-500";
   const labelClass = "block text-xs font-medium text-gray-800 mb-1.5";
@@ -52,7 +60,7 @@ const TaskFilters = () => {
             <div>
               <label className={labelClass}>Sort by</label>
               <div className="relative">
-                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className={fieldClass}>
+                <select value={sortBy} onChange={(e) => dispatch(setTaskFilters({ sortBy: e.target.value as "latest" | "oldest" }))} className={fieldClass}>
                   <option value="latest">Latest first</option>
                   <option value="oldest">Oldest first</option>
                 </select>
@@ -63,16 +71,16 @@ const TaskFilters = () => {
             <div>
               <label className={labelClass}>Date range</label>
               <div className="flex items-center gap-2">
-                <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={fieldClass} />
+                <input type="date" value={fromDate} onChange={(e) => dispatch(setTaskFilters({ startDate: e.target.value || undefined }))} className={fieldClass} />
                 <span className="text-xs text-gray-400">to</span>
-                <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className={fieldClass} />
+                <input type="date" value={toDate} onChange={(e) => dispatch(setTaskFilters({ endDate: e.target.value || undefined }))} className={fieldClass} />
               </div>
             </div>
 
             <div>
               <label className={labelClass}>Priority</label>
               <div className="relative">
-                <select value={priority} onChange={(e) => setPriority(e.target.value)} className={fieldClass}>
+                <select value={priority} onChange={(e) => dispatch(setTaskFilters({ priority: e.target.value === "all" ? undefined : e.target.value as TaskListFilters["priority"] }))} className={fieldClass}>
                   <option value="all">All priorities</option>
                   <option value="high">High priority</option>
                   <option value="medium">Medium priority</option>
@@ -85,10 +93,10 @@ const TaskFilters = () => {
             <div>
               <label className={labelClass}>Status</label>
               <div className="relative">
-                <select value={status} onChange={(e) => setStatus(e.target.value)} className={fieldClass}>
+                <select value={status} onChange={(e) => dispatch(setTaskFilters({ status: e.target.value === "all" ? undefined : e.target.value as TaskListFilters["status"] }))} className={fieldClass}>
                   <option value="all">All tasks</option>
-                  <option value="upcoming">Upcoming</option>
-                  <option value="missed">Missed</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
                 </select>
                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500 pointer-events-none" />
               </div>
