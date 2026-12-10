@@ -2,7 +2,8 @@
 
 import RegisterForm from '@/components/auth/register_form'
 import { useRegisterMutation } from '@/redux/features/api/auth_api'
-import { getErrorMessage } from '@/redux/lib/hooks'
+import { setUser } from '@/redux/features/auth'
+import { getErrorMessage, useAppDispatch } from '@/redux/lib/hooks'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -10,14 +11,15 @@ import { toast } from 'sonner'
 const RegisterPage = () => {
     const router = useRouter()
     const [register, { isLoading }] = useRegisterMutation()
+    const dispatch = useAppDispatch()
 
     const handleRegister = async (values: { username: string; email: string; password: string }) => {
         try {
-            const res = await register(values).unwrap()
+            const user = await register(values).unwrap()
+            dispatch(setUser(user))
             toast.success("registration successful")
         } catch (err: any) {
-            console.log("register error:", err.status, JSON.stringify(err.data, null, 2))
-            throw new Error(getErrorMessage(err) ?? "Registration failed.")
+            
         }
         router.push("/dashboard")
     }
