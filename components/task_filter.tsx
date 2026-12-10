@@ -5,6 +5,7 @@ import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import type { TaskListFilters } from "@/types/task";
 import { useAppDispatch } from "@/redux/lib/hooks";
 import { setTaskFilters } from "@/redux/features/tasks";
+import { useRouter } from "next/navigation";
 
 const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
   const [open, setOpen] = useState(false);
@@ -19,6 +20,8 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
     setOpen(!open);
   };
 
+  const router = useRouter()
+
   const apply = () => {
     dispatch(setTaskFilters(draft)); // one dispatch, one request
     setOpen(false);
@@ -31,12 +34,13 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
       status: undefined,
       startDate: undefined,
       endDate: undefined,
+      today: undefined,
+      missed: undefined,
     };
     setDraft((d) => ({ ...d, ...cleared }));
     dispatch(setTaskFilters(cleared));
     setOpen(false);
   };
-
   const sortBy = draft.sortBy ?? "latest";
   const priority = draft.priority ?? "all";
   const status = draft.status ?? "all";
@@ -159,15 +163,37 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
+            <div className="space-y-2">
+              <label className="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={!!draft.today}
-                  onChange={(e) => patch({ today: e.target.checked || undefined })}
+                  onChange={(e) =>
+                    patch({
+                      today: e.target.checked || undefined,
+                      missed: undefined, // only one at a time
+                    })
+                  }
                   className="size-4 accent-green-600 cursor-pointer"
                 />
                 Today's tasks only
-            </label>
+              </label>
+
+              <label className="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!!draft.missed}
+                  onChange={(e) =>
+                    patch({
+                      missed: e.target.checked || undefined,
+                      today: undefined, // only one at a time
+                    })
+                  }
+                  className="size-4 accent-green-600 cursor-pointer"
+                />
+                Missed tasks only
+              </label>
+            </div>
 
             <div className="flex justify-end">
               <button

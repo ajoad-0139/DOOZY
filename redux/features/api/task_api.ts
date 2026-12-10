@@ -12,7 +12,7 @@ export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getTasks: build.query<taskType[], TaskListFilters | void>({
         query: (filters) => {
-            const { sortBy, startDate, endDate, today, ...rest } = filters ?? {};
+            const { sortBy, startDate, endDate, today, missed, ...rest } = filters ?? {};
 
             const params = Object.fromEntries(
             Object.entries({
@@ -21,6 +21,7 @@ export const tasksApi = baseApi.injectEndpoints({
                 start_date: startDate,
                 end_date: endDate,
                 today: today ? "true" : undefined,
+                missed: missed ? "true" : undefined,
             }).filter(([, v]) => v !== undefined && v !== null && v !== "")
             );
 

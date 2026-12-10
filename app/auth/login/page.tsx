@@ -16,11 +16,11 @@ const LoginPage = () => {
         try {
             await login(values).unwrap()
             toast.success("login successful")
+            router.push("/dashboard")
         } catch (err: any) {
-            console.log("register error:", err.status, JSON.stringify(err.data, null, 2))
-            throw new Error(getErrorMessage(err) ?? "Login failed.")
+            // toast.error(getErrorMessage(err));
         }
-        router.push("/dashboard")
+        
     }
   return (
     <div className='w-full h-full flex flex-col'>

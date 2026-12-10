@@ -4,8 +4,6 @@ import { CircleSmall } from "lucide-react";
 import Link from "next/link";
 
 const categories = [{label:"All", value:""},
-  {label:"Today", value:"today"},
-  {label:"Missed", value:"missed"},
   {label:"Work", value:"work"},
   {label:"Hobby", value:"hobby"},
   {label:"Personal", value:"personal"},]
@@ -18,7 +16,7 @@ const DashboardPage = () => {
           <Image src={banner} alt="dashboard-banner" width={500} height={500} className="w-24"/>
           <p className="max-w-100 text-center text-sm text-gray-950/80">A little progress goes a long way. Choose a category, pick a task, and let’s make today count.</p>
         </div>
-        <div className="h-32 w-px bg-gray-950/30"></div>
+        <div className="h-24 w-px bg-gray-950/30"></div>
         <div className="flex flex-col items-start">
           {
             categories.map((item:any, index)=><Link href={`/dashboard/tasks/${item.value}`} key={index} className="flex group cursor-pointer items-center gap-1.5">

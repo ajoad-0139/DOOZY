@@ -14,10 +14,11 @@ const Sidebar = () => {
     const isExpandDashboardSidebar = useAppSelector(currentIsExpandDashboardSidebar)
     const sidebarText = `whitespace-nowrap overflow-hidden transition-opacity duration-200 ${isExpandDashboardSidebar ? 'opacity-100 delay-150' : 'opacity-0 delay-0'}`
     const router = useRouter()
-    const handleTaskNavigation = ()=>{
+    const handleTaskCompleted = ()=>{
         dispatch(setTaskFilters({status:"completed"}))
         router.push("/dashboard/tasks")
     }
+    
     return (
     <div className={`${isExpandDashboardSidebar?'w-64':'w-14'} h-full bg-[#f5f0e2] p-4 flex flex-col transition-all duration-300 ease-in-out overflow-hidden`}>
         <div className="w-full flex justify-between items-center">
@@ -47,13 +48,9 @@ const Sidebar = () => {
                 <LayoutList className="text-gray-700/70 size-5 group-hover:text-gray-800"/>
                 <p className={`${sidebarText} group-hover:text-gray-800 `}>All Tasks</p>
             </Link>
-            <button onClick={handleTaskNavigation} className="flex items-center justify-start gap-2 cursor-pointer group">
+            <button onClick={handleTaskCompleted} className="flex items-center justify-start gap-2 cursor-pointer group">
                 <CircleCheck className="text-gray-700/70 size-5 group-hover:text-gray-800"/>
                 <p className={`${sidebarText} group-hover:text-gray-800`}>Completed</p>
-            </button>
-            <button onClick={handleTaskNavigation} className="flex items-center justify-start gap-2 cursor-pointer group">
-                <CircleX className="text-gray-700/70 size-5 group-hover:text-gray-800"/>
-                <p className={`${sidebarText} group-hover:text-gray-800`}>Missed</p>
             </button>
         </div>
         <div className={`${sidebarText} w-full flex flex-col items-start justify-start mt-6 gap-2 text-sm text-gray-700/90`}>

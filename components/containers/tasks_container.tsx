@@ -1,5 +1,5 @@
 'use client'
-import { ChevronDown, Plus, Search } from "lucide-react"
+import { ChevronDown, Plus, Search, X } from "lucide-react"
 import TaskFilters from "../task_filter"
 import TaskCard from "../cards/task_card"
 import TaskPreviewContainer from "./task_preview_container";
@@ -11,7 +11,7 @@ import { currentSelectedView, setSelectedView, toggleIsOpenTaskModal } from "@/r
 import DailyView from "../views/daily_view";
 import WeeklyView from "../views/weekly_view";
 import MonthlyView from "../views/monthly_view";
-import { useEffect, useMemo, type ComponentType } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import type { TaskCategory, TaskViewProps } from "@/types/task";
 import { useGetTasksQuery } from "@/redux/features/api/task_api";
 import { taskSkeletons } from "../skeletons/task_skeleton";
@@ -28,6 +28,8 @@ const TasksContainer = ({slug}:{slug?:string}) => {
   const selectedView = useAppSelector(currentSelectedView);
   const ViewComponent = taskViews.get(selectedView ?? "generic") ?? GenericView;
   const taskFilters = useAppSelector(currentTaskFilters)
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState(""); 
 
   const dispatch = useAppDispatch()
 
@@ -37,9 +39,17 @@ const TasksContainer = ({slug}:{slug?:string}) => {
     () => ({
       ...taskFilters,
       category,
+      search: search || undefined,
     }),
-    [taskFilters, category]
+    [taskFilters, category, search]
   );
+
+  const submitSearch = () => setSearch(searchInput.trim());
+
+  const clearSearch = () => {
+    setSearchInput("");
+    setSearch("");
+  };
 
   const { data: tasks = [], isLoading, isFetching, error, refetch,} = useGetTasksQuery(queryFilters);
 
@@ -49,6 +59,13 @@ const TasksContainer = ({slug}:{slug?:string}) => {
   const SkeletonComponent = taskSkeletons[view] ?? taskSkeletons.generic;
 
   let content;
+
+  useEffect(() => {
+    setSearchInput("");
+    setSearch("");
+  }, [category]);
+
+
   if (isLoading) {
     content = <SkeletonComponent />;
   } else if (error) {
@@ -80,10 +97,38 @@ return (
     <div className="min-w-0 min-h-0 flex justify-center">
       <div className={`w-full h-full min-h-0 flex flex-col items-start justify-start  duration-300 ease-in-out motion-reduce:transition-none ${isOpen ? "max-w-full" : "max-w-[60%]"}`}>
         <div className="flex w-full shrink-0 items-center justify-center gap-2 pb-4">
-            <div className="max-w-[50%] flex-1 flex h-10 bg-white items-center border border-gray-700/40 px-2 py-px pl-4 rounded-md">
-                <input type="text" placeholder="Find your task" className=" flex-1 h-full text-gray-800/80 text-xs outline-none"/>
-                <Search className="text-gray-700/50"/>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitSearch();
+              }}
+              className="max-w-[50%] flex-1 flex h-10 bg-white items-center gap-1 border border-gray-700/40 px-2 py-px pl-4 rounded-md"
+            >
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Find your task"
+                className="flex-1 h-full text-gray-800/80 text-xs outline-none"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  aria-label="Clear search"
+                  className="text-gray-700/50 hover:text-gray-700 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              )}
+              <button
+                type="submit"
+                aria-label="Search"
+                className="text-gray-700/50 hover:text-gray-700 cursor-pointer"
+              >
+                <Search size={18} />
+              </button>
+            </form>
             <div className="relative">
                   <select onChange={(e)=>dispatch(setSelectedView(e.target.value))} className="appearance-none text-xs text-gray-800/60 rounded-md border border-gray-700/40 px-3 pr-9 h-10 bg-white cursor-pointer outline-none">
                       <option value="generic">Reset view</option>
