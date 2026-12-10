@@ -29,9 +29,7 @@ const TaskSearchModal = () => {
     { skip: !isOpenTaskSearchModal || !hasQuery }
   )
 
-  // Never show stale results when the input is empty
   const tasks = hasQuery ? data ?? [] : []
-  // True while the user is typing and the debounce hasn't fired yet
   const isPending = query.trim() !== debouncedQuery
   const isSearching = isFetching || isPending
 
@@ -45,7 +43,6 @@ const TaskSearchModal = () => {
     handleCancel()
   }
 
-  // Focus input on open, reset state on close
   useEffect(() => {
     if (isOpenTaskSearchModal) {
       inputRef.current?.focus()
@@ -54,7 +51,6 @@ const TaskSearchModal = () => {
     }
   }, [isOpenTaskSearchModal])
 
-  // Close on Escape
   useEffect(() => {
     if (!isOpenTaskSearchModal) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -67,15 +63,15 @@ const TaskSearchModal = () => {
   if (!isOpenTaskSearchModal) return null
 
   return (
-    <div onClick={handleCancel} className="fixed inset-0 z-30 backdrop-blur-xs">
-      <div className="w-full h-full bg-black/30 flex items-start justify-center px-4 pt-[15vh]">
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Search tasks"
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-lg max-h-[60vh] bg-[#f3efe3] rounded-md shadow-xl flex flex-col overflow-hidden"
-        >
+    <div onClick={handleCancel} className="fixed inset-0 z-60 backdrop-blur-xs">
+      <div className="w-full h-full bg-black/30 flex items-start justify-center px-3 sm:px-4 pt-[6dvh] sm:pt-[15dvh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search tasks"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg max-h-[50dvh] sm:max-h-[60dvh] bg-[#f3efe3] rounded-md shadow-xl flex flex-col overflow-hidden"
+      >
           {/* Search box */}
           <div className="w-full h-12 shrink-0 flex bg-white items-center gap-2 border border-gray-700/40 px-2 py-px pl-4 rounded-md">
             <input
@@ -104,8 +100,6 @@ const TaskSearchModal = () => {
               <Search size={18} className="text-gray-700/50" />
             )}
           </div>
-
-          {/* Results */}
           <div className="flex-1 overflow-y-auto thin-scroll">
             {!query.trim() ? (
               <p className="px-6 py-8 text-center text-xs text-gray-700/60">

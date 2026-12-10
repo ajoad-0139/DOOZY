@@ -26,15 +26,7 @@ import { currentUser } from "@/redux/features/auth"
 import { useLogoutMutation } from "@/redux/features/api/auth_api"
 import { useGetTasksQuery } from "@/redux/features/api/task_api"
 import type { TaskCategory, taskType } from "@/types/task"
-
-const MAX_PER_CATEGORY = 3
-
-const categories = [
-  { key: "personal", label: "Personal" },
-  { key: "work", label: "Work" },
-  { key: "hobby", label: "Hobby" },
-] as const
-
+import { MAX_PER_CATEGORY, categories } from "@/lib/utils"
 type CategoryKey = NonNullable<TaskCategory>
 
 const Sidebar = () => {
@@ -42,14 +34,11 @@ const Sidebar = () => {
   const router = useRouter()
   const isExpandDashboardSidebar = useAppSelector(currentIsExpandDashboardSidebar)
 
-  // Fades text in/out with the sidebar width animation
   const sidebarText = `whitespace-nowrap overflow-hidden transition-opacity duration-200 ${
     isExpandDashboardSidebar ? "opacity-100 delay-150" : "opacity-0 delay-0"
   }`
 
   const storeUser = useAppSelector(currentUser)
-  // false on the server and during hydration, true afterwards, so the first
-  // client render matches the server HTML (which has no user yet)
   const isClient = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -87,17 +76,12 @@ const Sidebar = () => {
   }
 
   const handleLogout = async () => {
-    // 1. Server: backend clears the httpOnly cookies and invalidates the refresh token
     try {
       await logout().unwrap()
     } catch (err: any) {
-      // An already-expired session (401) is fine to clean up locally.
-      // Any other failure means the cookies may still be valid, so stay logged in
-      // (the error toast is shown by errorToastMiddleware).
       if (err?.status !== 401) return
     }
 
-    // 2. Browser: wipe everything we control
     try {
       localStorage.clear()
       sessionStorage.clear()
@@ -107,8 +91,6 @@ const Sidebar = () => {
       }
     } catch {}
 
-    // 3. Hard navigation: empties the whole Redux store (user, tasks, RTK Query cache)
-    //    and Next.js's client-side router cache in one go.
     window.location.replace("/auth/login")
   }
 
@@ -116,9 +98,8 @@ const Sidebar = () => {
     <div
       className={`${
         isExpandDashboardSidebar ? "w-64" : "w-16"
-      } h-full bg-[#f5f0e2] py-4 px-[22px] flex flex-col transition-all duration-300 ease-in-out overflow-hidden`}
+      } h-full bg-[#f5f0e2] py-4 px-5.5 flex flex-col transition-all duration-300 ease-in-out overflow-hidden`}
     >
-      {/* Header: logo + toggle */}
       <div className="w-full shrink-0 flex justify-between items-center">
         <div
           className={`flex gap-2 items-center justify-center whitespace-nowrap overflow-hidden transition-opacity duration-200 ${
@@ -137,8 +118,6 @@ const Sidebar = () => {
           <PanelLeft className="size-5 text-gray-800" />
         </button>
       </div>
-
-      {/* Main navigation */}
       <div className="w-full shrink-0 flex flex-col items-start justify-start mt-6 gap-2 text-sm text-gray-700/90">
         <button
           onClick={() => dispatch(toggleIsOpenTaskModal())}
@@ -172,8 +151,6 @@ const Sidebar = () => {
           <p className={`${sidebarText} group-hover:text-gray-800`}>Completed</p>
         </button>
       </div>
-
-      {/* Categories: takes the remaining height and scrolls on its own */}
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden thin-scroll">
         {categories.map(({ key, label }) => {
           const items = grouped[key] ?? []
@@ -221,8 +198,6 @@ const Sidebar = () => {
           )
         })}
       </div>
-
-      {/* Profile: pinned to the bottom, opens a logout menu */}
       <div className="shrink-0 pt-3 mt-3 border-t border-gray-700/15">
         <button
           type="button"
@@ -243,14 +218,11 @@ const Sidebar = () => {
 
         {isMenuOpen && (
           <>
-            {/* click-outside catcher */}
             <div className="fixed inset-0 z-40" onClick={() => setIsMenuOpen(false)} />
-
-            {/* fixed so the sidebar's overflow-hidden can't clip it */}
             <div
               role="menu"
               className={`fixed z-50 rounded-md border border-gray-700/20 bg-white p-1 shadow-lg ${
-                isExpandDashboardSidebar ? "left-3 bottom-16 w-56" : "left-[72px] bottom-4 w-44"
+                isExpandDashboardSidebar ? "left-3 bottom-16 w-56" : "left-18 bottom-4 w-44"
               }`}
             >
               <p className="px-3 py-2 text-xs text-gray-700/60 truncate">

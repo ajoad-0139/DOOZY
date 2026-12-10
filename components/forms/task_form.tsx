@@ -58,7 +58,6 @@ const TaskCreateForm = () => {
         <div className='w-full h-px my-3 bg-gray-600/20'/>
 
         <form onSubmit={handleSubmit} className='w-full min-h-0 flex-1 overflow-y-auto flex flex-col gap-4 pr-1 pt-1'>
-            {/* Title */}
             <div>
                 <label htmlFor='title' className='block text-sm font-semibold text-gray-500 mb-1'>Title</label>
                 <input
@@ -71,8 +70,6 @@ const TaskCreateForm = () => {
                     placeholder='e.g. Design review with the team'
                 />
             </div>
-
-            {/* Description */}
             <div>
                 <label htmlFor='description' className='block text-sm font-semibold text-gray-500 mb-1'>Description</label>
                 <textarea
@@ -85,8 +82,6 @@ const TaskCreateForm = () => {
                     placeholder='Write something about this task'
                 />
             </div>
-
-            {/* Category */}
             <div>
                 <label htmlFor='category' className='block text-sm font-semibold text-gray-500 mb-1'>Category</label>
                 <select
@@ -101,7 +96,6 @@ const TaskCreateForm = () => {
                     <option value='hobby'>hobby</option>
                 </select>
             </div>
-            {/* Priority */}
             <div>
                 <label htmlFor='priority' className='block text-sm font-semibold text-gray-500 mb-1'>Priority</label>
                 <select
@@ -116,8 +110,6 @@ const TaskCreateForm = () => {
                     <option value='low'>low</option>
                 </select>
             </div>
-
-            {/* Start + Due date */}
             <div className='grid grid-cols-2 gap-3'>
                 <div>
                     <label htmlFor='startDate' className='block text-sm font-semibold text-gray-500 mb-1'>Starts</label>
@@ -145,8 +137,6 @@ const TaskCreateForm = () => {
                     />
                 </div>
             </div>
-
-            {/* Buttons */}
             <div className='flex gap-3 mt-2'>
                 <button
                     type='submit'

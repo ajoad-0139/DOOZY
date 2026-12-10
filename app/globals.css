@@ -1,14 +1,13 @@
 @import "tailwindcss";
 
 .thin-scroll {
-  scrollbar-width: thin;                      /* narrow bar */
-  scrollbar-color: transparent transparent;   /* slider | track: hidden by default */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;   
 }
 
 .thin-scroll:hover {
-  scrollbar-color: #fffbef #f6f6f3;           /* slider | track: shown on hover */
+  scrollbar-color: #b9a572 transparent;   
 }
-
 
 .view-fade {
   animation: view-fade 0.2s ease-out;

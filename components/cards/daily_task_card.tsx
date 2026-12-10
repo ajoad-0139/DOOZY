@@ -1,6 +1,6 @@
 'use client'
 
-import { defaultEventColor, taskColors } from "@/assets/color_pallete";
+import { taskColors, defaultEventColor } from "@/lib/constants";
 import { useEffect, useState } from "react";
 import { taskType } from "@/types/task";
 import { getErrorMessage, useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
@@ -21,20 +21,14 @@ const DailyTaskCard = ({ task }: { task: taskType }) => {
   const priorityColor = taskColors.get(priority) ?? defaultEventColor;
   const start = new Date(startDate);
   const end = new Date(endDate);
-
-  // `now` is only needed for the "missed" label, so it's set after mount
+  
   const [now, setNow] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
-
+  
   const dispatch = useAppDispatch();
   const viewedTask = useAppSelector(currentViewedTask);
+
   const [updateTask, { isLoading: isSaving }] = useUpdateTaskMutation();
-
-  useEffect(() => {
-    setNow(new Date());
-  }, []);
-
-  // false on the first render, so server and client HTML match
   const isMissed = now !== null && now > end && status !== "completed";
 
   const handleMarkDone = async () => {
@@ -45,7 +39,6 @@ const DailyTaskCard = ({ task }: { task: taskType }) => {
         changes: { status: "completed" },
       }).unwrap();
 
-      // keep the preview panel in sync if this task is open there
       if (viewedTask?.id === id) {
         dispatch(setViewedTask(updated));
       }
@@ -53,6 +46,10 @@ const DailyTaskCard = ({ task }: { task: taskType }) => {
       setError(getErrorMessage(err as FetchBaseQueryError | SerializedError));
     }
   };
+  
+  useEffect(() => {
+    setNow(new Date());
+  }, []);
 
   return (
     <div className="w-full bg-[#f3efe3] flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-4 py-2 rounded-md shadow-md hover:shadow-lg">

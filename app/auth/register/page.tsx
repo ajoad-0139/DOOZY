@@ -3,14 +3,15 @@
 import RegisterForm from '@/components/auth/register_form'
 import { useRegisterMutation } from '@/redux/features/api/auth_api'
 import { setUser } from '@/redux/features/auth'
-import { getErrorMessage, useAppDispatch } from '@/redux/lib/hooks'
+import { useAppDispatch } from '@/redux/lib/hooks'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 
 const RegisterPage = () => {
-    const router = useRouter()
     const [register, { isLoading }] = useRegisterMutation()
+    
+    const router = useRouter()
     const dispatch = useAppDispatch()
 
     const handleRegister = async (values: { username: string; email: string; password: string }) => {

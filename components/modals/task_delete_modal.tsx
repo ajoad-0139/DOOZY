@@ -17,7 +17,7 @@ const TaskDeleteModal = () => {
     const [error, setError] = useState<string | null>(null)
 
     const handleCancel = () => {
-        if (isDeleting) return // don't allow closing mid-request
+        if (isDeleting) return 
         setError(null)
         dispatch(resetDeleteTaskId())
     }
@@ -29,7 +29,6 @@ const TaskDeleteModal = () => {
         try {
             await deleteTask(deleteTaskId).unwrap()
 
-            // close the preview panel if it's showing the task we just deleted
             if (viewedTask?.id === deleteTaskId) {
                 dispatch(resetViewedTask())
             }
@@ -40,10 +39,10 @@ const TaskDeleteModal = () => {
     }
 
     return (
-        <div onClick={handleCancel} className={!deleteTaskId ? 'hidden' : 'fixed inset-0 z-30 backdrop-blur-xs'}>
-            <div className="w-full h-full bg-black/30 flex items-center justify-center">
-                <div className="w-[25%] h-[40%]">
-                    <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-sm flex-col items-center gap-4 rounded-lg border border-gray-700/20 bg-[#f3efe3] px-6 py-6 text-center shadow-sm">
+        <div onClick={handleCancel} className={!deleteTaskId ? 'hidden' : 'fixed inset-0 z-60 backdrop-blur-xs'}>
+        <div className="w-full h-full bg-black/30 flex items-center justify-center p-4">
+            <div className="w-full max-w-sm">
+                <div onClick={(e) => e.stopPropagation()} className="flex w-full flex-col items-center gap-4 rounded-lg border border-gray-700/20 bg-[#f3efe3] px-4 py-5 sm:px-6 sm:py-6 text-center shadow-sm">
                         <span className="flex size-12 items-center justify-center rounded-full bg-red-100">
                             <AlertTriangle className="size-6 text-red-600" />
                         </span>

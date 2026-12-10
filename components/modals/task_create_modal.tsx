@@ -5,11 +5,12 @@ import TaskCreateForm from "../forms/task_form"
 import { currentIsOpenTaskModal } from "@/redux/features/utils"
 
 const TaskCreateModal = () => {
+    
     const isOpenTaskModal = useAppSelector(currentIsOpenTaskModal)
-  return (
-    <div className={!isOpenTaskModal?'hidden':'fixed inset-0 z-30 backdrop-blur-xs'}>
-        <div className="w-full h-full bg-black/30 flex items-center justify-center">
-            <div className="w-[45%] h-[80%] ">
+    return (
+        <div className={!isOpenTaskModal ? 'hidden' : 'fixed inset-0 z-60 backdrop-blur-xs'}>
+            <div className="w-full h-full bg-black/30 flex items-center justify-center p-3 sm:p-6">
+                <div className="w-full max-w-2xl h-[90dvh] sm:h-[80dvh]">
                 <TaskCreateForm/>
             </div>
         </div>

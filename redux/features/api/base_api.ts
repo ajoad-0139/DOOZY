@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: process.env.NEXT_PUBLIC_DOOZY_API_BASE_URL ?? "http://localhost:8000/api/v1",
+  baseUrl: process.env.NEXT_PUBLIC_DOOZY_API_BASE_URL ,
   credentials: "include", 
 });
 

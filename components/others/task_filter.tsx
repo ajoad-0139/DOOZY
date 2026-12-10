@@ -5,7 +5,6 @@ import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import type { TaskListFilters } from "@/types/task";
 import { useAppDispatch } from "@/redux/lib/hooks";
 import { setTaskFilters } from "@/redux/features/tasks";
-import { useRouter } from "next/navigation";
 
 const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
   const [open, setOpen] = useState(false);
@@ -16,14 +15,12 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
     setDraft((d) => ({ ...d, ...changes }));
 
   const toggle = () => {
-    if (!open) setDraft(filters); // start from the currently applied filters
+    if (!open) setDraft(filters); 
     setOpen(!open);
   };
 
-  const router = useRouter()
-
   const apply = () => {
-    dispatch(setTaskFilters(draft)); // one dispatch, one request
+    dispatch(setTaskFilters(draft)); 
     setOpen(false);
   };
 
@@ -47,8 +44,7 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
   const fromDate = draft.startDate ?? "";
   const toDate = draft.endDate ?? "";
 
-  const fieldClass =
-    "w-full appearance-none text-xs text-gray-800/70 rounded-md border border-gray-700/30 px-3 h-10 bg-white outline-none focus:border-blue-500";
+  const fieldClass = "w-full min-w-0 appearance-none text-base sm:text-xs text-gray-800/70 rounded-md border border-gray-700/30 px-3 h-10 bg-white outline-none focus:border-blue-500";
   const labelClass = "block text-xs font-medium text-gray-800 mb-1.5";
 
   return (
@@ -64,10 +60,8 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-
-          <div className="absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-gray-700/20 bg-white p-4 shadow-lg space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="fixed inset-0 z-40 bg-black/30 sm:bg-transparent" onClick={() => setOpen(false)} />
+          <div className="fixed inset-x-3 top-1/2 -translate-y-1/2 max-h-[85dvh] overflow-y-auto sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:translate-y-0 sm:mt-2 sm:w-80 sm:max-h-none z-50 rounded-lg border border-gray-700/20 bg-white p-4 shadow-lg space-y-4">            <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium text-gray-800">Filter tasks</h3>
               <button
                 type="button"
@@ -171,7 +165,7 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
                   onChange={(e) =>
                     patch({
                       today: e.target.checked || undefined,
-                      missed: undefined, // only one at a time
+                      missed: undefined, 
                     })
                   }
                   className="size-4 accent-green-600 cursor-pointer"
@@ -186,7 +180,7 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
                   onChange={(e) =>
                     patch({
                       missed: e.target.checked || undefined,
-                      today: undefined, // only one at a time
+                      today: undefined, 
                     })
                   }
                   className="size-4 accent-green-600 cursor-pointer"
@@ -199,14 +193,14 @@ const TaskFilters = ({ filters }: { filters: TaskListFilters }) => {
               <button
                 type="button"
                 onClick={reset}
-                className="h-9 px-3 rounded-md text-xs text-gray-700 hover:bg-gray-100"
+                className="h-9 px-3 rounded-md text-xs text-gray-700 hover:bg-gray-100 gap-2"
               >
                 Reset
               </button>
               <button
                 type="button"
                 onClick={apply}
-                className="h-9 px-3 rounded-md text-xs text-green-600 hover:bg-gray-100"
+                className="h-9 px-3 rounded-md text-xs text-green-600 hover:bg-gray-100 gap-2" 
               >
                 Apply Filter
               </button>

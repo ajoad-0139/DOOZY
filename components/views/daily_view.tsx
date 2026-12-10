@@ -39,7 +39,6 @@ const DailyView = ({ tasks }: TaskViewProps) => {
             key={date.toISOString()}
             className="grid grid-cols-1 gap-3 sm:grid-cols-[90px_1fr] sm:gap-x-4"
           >
-            {/* Date */}
             <header className="flex items-baseline gap-2 self-start sm:sticky sm:top-2">
               <span
                 className={`text-2xl font-bold ${
@@ -58,7 +57,6 @@ const DailyView = ({ tasks }: TaskViewProps) => {
               </span>
             </header>
 
-            {/* Tasks */}
             {tasks.length === 0 ? (
               <div className="flex pl-20">
                 <div className="w-full py-4 flex flex-col items-start justify-center  bg-[#f7f3e8] px-4  rounded-md shadow-sm">
@@ -90,12 +88,10 @@ const DailyView = ({ tasks }: TaskViewProps) => {
                       key={task.id}
                       className="relative grid grid-cols-[48px_20px_1fr] items-start gap-x-2 pb-3"
                     >
-                      {/* Time */}
                       <time className="pt-1 text-right text-sm text-gray-400">
                         {continued ? "00:00" : time(start)}
                       </time>
 
-                      {/* Timeline */}
                       <span className="relative flex h-full justify-center">
                         <span className="z-10 mt-2 h-2.5 w-2.5 rounded-full border border-gray-400 bg-white" />
 
@@ -104,7 +100,6 @@ const DailyView = ({ tasks }: TaskViewProps) => {
                         )}
                       </span>
 
-                      {/* Task Card */}
                       <DailyTaskCard task={task}/>
                     </li>
                   );

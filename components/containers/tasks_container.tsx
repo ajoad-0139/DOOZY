@@ -1,11 +1,10 @@
 'use client'
+
 import { ChevronDown, Plus, Search, X } from "lucide-react"
-import TaskFilters from "../task_filter"
-import TaskCard from "../cards/task_card"
+import TaskFilters from "../others/task_filter"
 import TaskPreviewContainer from "./task_preview_container";
 import { getErrorMessage, useAppDispatch, useAppSelector } from "@/redux/lib/hooks";
-import { currentTaskFilters, currentViewedTask, setTaskFilters } from "@/redux/features/tasks";
-import { dummyTasks } from "@/data/dummy";
+import { currentTaskFilters, currentViewedTask } from "@/redux/features/tasks";
 import GenericView from "../views/generic_view";
 import { currentSelectedView, setSelectedView, toggleIsOpenTaskModal } from "@/redux/features/utils";
 import DailyView from "../views/daily_view";
@@ -52,9 +51,7 @@ const TasksContainer = ({slug}:{slug?:string}) => {
   };
 
   const { data: tasks = [], isLoading, isFetching, error, refetch,} = useGetTasksQuery(queryFilters);
-
   
-
   const view = selectedView ?? "generic";
   const SkeletonComponent = taskSkeletons[view] ?? taskSkeletons.generic;
 
@@ -90,20 +87,17 @@ const TasksContainer = ({slug}:{slug?:string}) => {
 
 return (
   <div
-    className="grid w-full h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-4  duration-300 ease-in-out motion-reduce:transition-none"
-    style={{ gridTemplateColumns: isOpen ? "1fr 1fr" : "1fr 0fr" }}
+    className={`grid w-full h-full min-h-0 grid-rows-[minmax(0,1fr)] grid-cols-1 gap-4 duration-300 ease-in-out motion-reduce:transition-none ${
+      isOpen ? "lg:grid-cols-[1fr_1fr]" : "lg:grid-cols-[1fr_0fr]"
+    }`}
   >
-    {/* Left column */}
     <div className="min-w-0 min-h-0 flex justify-center">
-      <div className={`w-full h-full min-h-0 flex flex-col items-start justify-start  duration-300 ease-in-out motion-reduce:transition-none ${isOpen ? "max-w-full" : "max-w-[60%]"}`}>
-        <div className="flex w-full shrink-0 items-center justify-center gap-2 pb-4">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                submitSearch();
-              }}
-              className="max-w-[50%] flex-1 flex h-10 bg-white items-center gap-1 border border-gray-700/40 px-2 py-px pl-4 rounded-md"
-            >
+      <div className={`w-full h-full min-h-0 flex flex-col items-start justify-start duration-300 ease-in-out motion-reduce:transition-none ${isOpen ? "max-w-full" : "lg:max-w-[60%]"}`}>
+        <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2 pb-4">
+          <form
+            onSubmit={(e) => { e.preventDefault(); submitSearch(); }}
+            className="w-full sm:w-auto sm:max-w-[50%] sm:flex-1 flex h-10 bg-white items-center gap-1 border border-gray-700/40 px-2 py-px pl-4 rounded-md"
+          >
               <input
                 type="text"
                 value={searchInput}
@@ -145,13 +139,11 @@ return (
               </button>
           </div>
 
-        <div className="thin-scroll view-fade w-full flex-1 min-h-0 overflow-y-auto px-2 pl-4">
+        <div className="thin-scroll view-fade w-full flex-1 min-h-0 overflow-y-auto px-1 sm:px-2 sm:pl-4">
           {content}
         </div>
       </div>
     </div>
-
-    {/* Right column */}
     <TaskPreviewContainer />
   </div>
 );

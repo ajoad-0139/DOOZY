@@ -1,8 +1,7 @@
+import { redirect } from "next/navigation";
 
 const AuthPage = () => {
-  return (
-    <div>AuthPage</div>
-  )
+  redirect("/auth/login");
 }
 
 export default AuthPage

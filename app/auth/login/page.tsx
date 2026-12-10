@@ -1,17 +1,18 @@
 'use client'
 
-import LoginForm from '@/components/auth/login_form'
-import { useLoginMutation } from '@/redux/features/api/auth_api'
-import { setUser } from '@/redux/features/auth'
-import { getErrorMessage, useAppDispatch } from '@/redux/lib/hooks'
-import type { LoginValues } from '@/types/auth'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { useLoginMutation } from '@/redux/features/api/auth_api'
+import { setUser } from '@/redux/features/auth'
+import {useAppDispatch } from '@/redux/lib/hooks'
+import type { LoginValues } from '@/types/auth'
+import LoginForm from '@/components/auth/login_form'
 
 const LoginPage = () => {
-    const router = useRouter()
     const [login, { isLoading }] = useLoginMutation()
+
+    const router = useRouter()
     const dispatch = useAppDispatch()
 
     const handleLogin = async (values: LoginValues) => {
@@ -20,9 +21,7 @@ const LoginPage = () => {
             dispatch(setUser(user))
             toast.success("login successful")
             router.push("/dashboard")
-        } catch (err: any) {
-            // toast.error(getErrorMessage(err));
-        }
+        } catch (err: any) {}
         
     }
   return (

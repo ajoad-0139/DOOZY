@@ -1,4 +1,5 @@
 import TasksContainer from "@/components/containers/tasks_container";
+import { TasksContainerSkeleton } from "@/components/skeletons/task_skeleton";
 import { Suspense } from "react";
 
 interface PageProps {
@@ -14,7 +15,7 @@ const TaskContent = async ({ params }: PageProps) => {
 
 const DynamicTaskPage = ({ params }: PageProps) => {
     return (
-        <Suspense fallback={<div>Loading tasks...</div>}>
+        <Suspense fallback={<TasksContainerSkeleton/>}>
             <TaskContent params={params} />
         </Suspense>
     );

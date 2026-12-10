@@ -4,36 +4,20 @@ import { resetViewedTask, setDeleteTaskId, setViewedTask } from '@/redux/feature
 import { getErrorMessage, useAppDispatch } from '@/redux/lib/hooks'
 import { useUpdateTaskMutation } from '@/redux/features/api/task_api'
 import { taskType } from '@/types/task'
-import { defaultEventColor, taskColors } from '@/assets/color_pallete'
+import { taskColors, defaultEventColor } from "@/lib/constants";
 import { formatTaskDate } from '@/lib/utils'
 import { useEffect, useState } from 'react'
 import { CalendarDays, CircleCheck, CircleDot, Clock, Edit3, Flag, Info, Star, Trash2, X } from 'lucide-react'
 import { FetchBaseQueryError } from '@reduxjs/toolkit/query'
 import { SerializedError } from '@reduxjs/toolkit'
+import { toInputValue, getDuration } from '@/lib/utils'
 
-const getDuration = (start: string, end: string) => {
-    const minutes = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000)
-    if (isNaN(minutes) || minutes <= 0) return "—"
-    const h = Math.floor(minutes / 60)
-    const m = minutes % 60
-    return [h && `${h}h`, m && `${m}m`].filter(Boolean).join(" ")
-}
 
-// <input type="datetime-local"> only accepts "YYYY-MM-DDTHH:mm" in local time
-const toInputValue = (iso: string) => {
-    const d = new Date(iso)
-    if (isNaN(d.getTime())) return ""
-    const pad = (n: number) => String(n).padStart(2, "0")
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
 
 const TaskPreviewCard = ({ task }: { task: taskType }) => {
     const { title, description, status, priority, startDate, endDate, id } = task
     const priorityColor = taskColors.get(priority) ?? defaultEventColor
     const statusColor = taskColors.get(status) ?? defaultEventColor
-
-    const dispatch = useAppDispatch()
-    const [updateTask, { isLoading: isSaving }] = useUpdateTaskMutation()
 
     const [now, setNow] = useState<Date | null>(null)
     const [isEdit, setIsEdit] = useState<boolean>(false)
@@ -48,6 +32,9 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
 
     const end = new Date(endDate)
     const isMissed = now !== null && now > end && status !== "completed"
+
+    const dispatch = useAppDispatch()
+    const [updateTask, { isLoading: isSaving }] = useUpdateTaskMutation()
 
     const resetForm = () =>
         setForm({ title, description, priority, status, endDate: toInputValue(endDate) })
@@ -84,10 +71,10 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
                 },
             }).unwrap()
 
-            dispatch(setViewedTask(updated)) // keep the preview in sync with the server response
+            dispatch(setViewedTask(updated)) 
             setIsEdit(false)
         } catch (err) {
-            setError(getErrorMessage(err as FetchBaseQueryError | SerializedError)) // form stays open with the user's edits
+            setError(getErrorMessage(err as FetchBaseQueryError | SerializedError)) 
         }
     }
 
@@ -114,12 +101,10 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
         setNow(new Date())
     }, [])
 
-    // when another task is opened (or this one is updated), load its values into the form
     useEffect(() => {
         resetForm()
         setError(null)
         setIsEdit(false)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [task])
 
     return (
@@ -223,7 +208,6 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
                 </>
                 :
                 <form onSubmit={handleSubmit} className='w-full min-h-0 flex-1 overflow-y-auto flex flex-col gap-4 pr-1 pt-1'>
-                    {/* Title */}
                     <div>
                         <label htmlFor='title' className='block text-sm font-semibold text-gray-500 mb-1'>Title</label>
                         <input
@@ -236,8 +220,6 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
                             placeholder='e.g. Design review with the team'
                         />
                     </div>
-
-                    {/* Description */}
                     <div>
                         <label htmlFor='description' className='block text-sm font-semibold text-gray-500 mb-1'>Description</label>
                         <textarea
@@ -250,8 +232,6 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
                             placeholder='Write something about this task'
                         />
                     </div>
-
-                    {/* Priority + Status */}
                     <div className='grid grid-cols-2 gap-3'>
                         <div>
                             <label htmlFor='priority' className='block text-sm font-semibold text-gray-500 mb-1'>Priority</label>
@@ -281,8 +261,6 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
                             </select>
                         </div>
                     </div>
-
-                    {/* Due date */}
                     <div>
                         <label htmlFor='endDate' className='block text-sm font-semibold text-red-500 mb-1'>Due on</label>
                         <input
@@ -298,8 +276,6 @@ const TaskPreviewCard = ({ task }: { task: taskType }) => {
                     </div>
 
                     {error && <p className='text-xs text-red-500'>{error}</p>}
-
-                    {/* Buttons */}
                     <div className='flex gap-3 mt-2'>
                         <button
                             type='submit'

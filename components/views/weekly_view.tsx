@@ -1,10 +1,10 @@
-
 'use client'
 
 import { useMemo } from "react";
 import { useAppDispatch } from "@/redux/lib/hooks";
 import { setViewedTask } from "@/redux/features/tasks";
 import type { TaskViewProps } from "@/types/task";
+import { useMediaQuery } from "@/hooks/use_media_query";
 
 const HOUR_HEIGHT = 48;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -14,23 +14,26 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
     const today = new Date();
     const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
-    const days = useMemo(() => {
-        const sunday = new Date(startOfToday);
-        sunday.setDate(sunday.getDate() - sunday.getDay());
+    const isPhone = useMediaQuery("(max-width: 639px)");
 
-        return Array.from({ length: 7 }, (_, i) => {
-            const day = new Date(sunday);
+    const days = useMemo(() => {
+        const first = new Date(startOfToday);
+        if (!isPhone) first.setDate(first.getDate() - first.getDay()); 
+        return Array.from({ length: isPhone ? 3 : 7 }, (_, i) => {
+            const day = new Date(first);
             day.setDate(day.getDate() + i);
             return day;
         });
-    }, [startOfToday.getTime()]);
+    }, [startOfToday.getTime(), isPhone]);
 
+    const gridCols = { gridTemplateColumns: `48px repeat(${days.length}, minmax(0, 1fr))` };
 
     return (
-        <div className="w-full min-w-160 text-gray-900">
-
-            {/* Header */}
-            <div className="sticky top-0 z-20 grid grid-cols-[48px_repeat(7,minmax(0,1fr))] border-b border-gray-300 bg-[#f3efe3]">
+        <div className="w-full sm:min-w-160 text-gray-900">
+            <div
+                style={gridCols}
+                className="sticky top-0 z-20 grid border-b border-gray-300 bg-[#f3efe3]"
+            >
                 <div />
 
                 {days.map((day) => {
@@ -51,11 +54,7 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
                     );
                 })}
             </div>
-
-            {/* Body */}
-            <div className="grid grid-cols-[48px_repeat(7,minmax(0,1fr))]">
-
-                {/* Time labels */}
+            <div style={gridCols} className="grid">
                 <div>
                     {HOURS.map((hour) => (
                         <div key={hour} style={{ height: HOUR_HEIGHT }} className="pr-2 text-right text-[11px] text-gray-400">
@@ -65,8 +64,6 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
                         </div>
                     ))}
                 </div>
-
-                {/* Day columns */}
                 {days.map((day) => {
                     const nextDay = new Date(day);
                     nextDay.setDate(nextDay.getDate() + 1);
@@ -88,13 +85,9 @@ const WeeklyView = ({ tasks }: TaskViewProps) => {
 
                     return (
                         <div key={day.toISOString()} className={`relative border-l border-gray-300 ${isToday ? "bg-blue-50/40" : ""}`}>
-
-                            {/* Hour lines */}
                             {HOURS.map((hour) => (
                                 <div key={hour} style={{ height: HOUR_HEIGHT }} className="border-b border-gray-200" />
                             ))}
-
-                            {/* Tasks */}
                             {dayTasks.map(({ task, start, end }) => {
                                 const top = ((start.getTime() - day.getTime()) / 3600000) * HOUR_HEIGHT;
                                 const height = Math.max(((end.getTime() - start.getTime()) / 3600000) * HOUR_HEIGHT, 22);

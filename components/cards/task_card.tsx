@@ -1,6 +1,6 @@
 'use client'
 
-import { defaultEventColor, taskColors } from "@/assets/color_pallete";
+import { taskColors, defaultEventColor } from "@/lib/constants";
 import { formatTaskDate } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { taskType } from "@/types/task";
@@ -11,7 +11,7 @@ import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import type { SerializedError } from "@reduxjs/toolkit";
 
 const TaskCard = ({ task }: { task: taskType }) => {
-  const { id, title, description, priority, status, startDate, endDate } = task;
+  const { id, title, description, priority, status, endDate } = task;
   const priorityColor = taskColors.get(priority) ?? defaultEventColor;
   const statusColor = taskColors.get(status) ?? defaultEventColor;
 
@@ -19,12 +19,9 @@ const TaskCard = ({ task }: { task: taskType }) => {
   const [error, setError] = useState<string | null>(null);
 
   const dispatch = useAppDispatch();
+
   const viewedTask = useAppSelector(currentViewedTask);
   const [updateTask, { isLoading: isSaving }] = useUpdateTaskMutation();
-
-  useEffect(() => {
-    setNow(new Date());
-  }, []);
 
   const handleMarkDone = async () => {
     setError(null);
@@ -34,7 +31,6 @@ const TaskCard = ({ task }: { task: taskType }) => {
         changes: { status: "completed" },
       }).unwrap();
 
-      // keep the preview panel in sync if this task is open there
       if (viewedTask?.id === id) {
         dispatch(setViewedTask(updated));
       }
@@ -42,6 +38,11 @@ const TaskCard = ({ task }: { task: taskType }) => {
       setError(getErrorMessage(err as FetchBaseQueryError | SerializedError));
     }
   };
+
+  useEffect(() => {
+    setNow(new Date());
+  }, []);
+
 
   return (
     <div className="w-full bg-[#f3efe3] flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-4 py-2 rounded-md shadow-md hover:shadow-lg">
