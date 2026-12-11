@@ -37,7 +37,7 @@ const baseQueryWithReauth: BaseQueryFn<
     if (refreshed) {
       result = await rawBaseQuery(args, api, extraOptions); 
     } else {
-      window.location.href = "/login";
+      window.location.href = "/auth/login";
     }
   }
 
