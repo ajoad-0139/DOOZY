@@ -31,7 +31,7 @@ const RegisterForm = ({ onSubmit, loading = false }: {
     }
 
     return (
-        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3 p-6 rounded-md shadow-md">
+        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3 p-6 rounded-md ">
             <h1 className="text-sm font-semibold text-gray-700">Create account</h1>
 
             <input name="username" placeholder="Username" autoComplete="username" value={values.username} onChange={handleChange} className={inputClass} />
