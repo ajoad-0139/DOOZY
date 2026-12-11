@@ -20,7 +20,7 @@ const LoginPage = () => {
             const user = await login(values).unwrap()
             dispatch(setUser(user))
             toast.success("login successful")
-            router.push("/dashboard")
+            router.replace("/dashboard")
         } catch (err: any) {}
         
     }
