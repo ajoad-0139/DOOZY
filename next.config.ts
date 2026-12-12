@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
+const API_ORIGIN = process.env.API_ORIGIN;
+
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
@@ -22,6 +23,15 @@ const nextConfig: NextConfig = {
         hostname: "encrypted-tbn0.gstatic.com",
       },
     ],
+  },
+  async rewrites() {
+    if (!API_ORIGIN) return [];
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${API_ORIGIN}/api/v1/:path*`,
+      },
+    ];
   },
 };
 
