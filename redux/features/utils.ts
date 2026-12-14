@@ -6,7 +6,8 @@ interface initialStateType{
     isOpenTaskModal:boolean,
     isOpenTaskSearchModal:boolean,
     selectedView : 'daily' | 'weekly' |'monthly' | null,
-    isSidebarOpen: boolean
+    isSidebarOpen: boolean,
+    isOpenLeaveModal: boolean
 }
 
 const initialState:initialStateType = {
@@ -15,6 +16,7 @@ const initialState:initialStateType = {
     isOpenTaskSearchModal:false,
     selectedView: null,
     isSidebarOpen: false,
+    isOpenLeaveModal: false,
 }
 
 const utilsSlice = createSlice({
@@ -33,15 +35,19 @@ const utilsSlice = createSlice({
         toggleIsOpenTaskSearchModal(state) {
             state.isOpenTaskSearchModal = !state.isOpenTaskSearchModal
         },
+        toggleIsOpenLeaveModal(state) {
+            state.isOpenLeaveModal = !state.isOpenLeaveModal
+        },
         toggleSidebar: (state) => { state.isSidebarOpen = !state.isSidebarOpen },
         closeSidebar: (state) => { state.isSidebarOpen = false },
     }
 })
 
 export default utilsSlice.reducer;
-export const {toggleIsExpandDashboardSidebar, toggleIsOpenTaskModal, setSelectedView, toggleIsOpenTaskSearchModal, toggleSidebar, closeSidebar} = utilsSlice.actions;
+export const {toggleIsExpandDashboardSidebar, toggleIsOpenTaskModal, setSelectedView, toggleIsOpenTaskSearchModal, toggleSidebar, closeSidebar, toggleIsOpenLeaveModal} = utilsSlice.actions;
 export const currentIsExpandDashboardSidebar = (state:RootState) => state.utils.isExpandDashboardSidebar;
 export const currentIsOpenTaskModal = (state:RootState) => state.utils.isOpenTaskModal;
 export const currentSelectedView = (state : RootState) => state.utils.selectedView;
 export const currentIsOpenTaskSearchModal = (state : RootState) => state.utils.isOpenTaskSearchModal;
+export const currentIsOpenLeaveModal = (state: RootState) => state.utils.isOpenLeaveModal;
 export const currentSidebarOpen = (state: RootState) => state.utils.isSidebarOpen

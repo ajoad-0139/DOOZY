@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useMemo, useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import {
+  CalendarOff,
   ChevronRight,
   CircleCheck,
   CirclePlus,
@@ -143,13 +144,21 @@ const Sidebar = () => {
           <p className={`${sidebarText} group-hover:text-gray-800`}>All Tasks</p>
         </Link>
 
-        <button
+        <Link
+          href="/dashboard/leaves"
+          className="flex items-center justify-start gap-2 cursor-pointer group"
+        >
+          <CalendarOff className="text-gray-700/70 size-5 group-hover:text-gray-800 shrink-0" />
+          <p className={`${sidebarText} group-hover:text-gray-800`}>Leaves</p>
+        </Link>
+
+        {/* <button
           onClick={handleTaskCompleted}
           className="flex items-center justify-start gap-2 cursor-pointer group"
         >
           <CircleCheck className="text-gray-700/70 size-5 group-hover:text-gray-800 shrink-0" />
           <p className={`${sidebarText} group-hover:text-gray-800`}>Completed</p>
-        </button>
+        </button> */}
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden thin-scroll">
         {categories.map(({ key, label }) => {
